@@ -83,7 +83,7 @@ input.a.s{min-width:60px;max-width:80px;flex:none;text-align:center}
 .submitbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;justify-content:center;align-items:center;z-index:15}
 .submitbar .prog{font-size:14px;color:var(--muted)}
 /* math keyboard */
-#kbd{position:fixed;left:0;right:0;bottom:62px;z-index:30;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:7px;background:#e9eef6;border-top:1px solid #c9d4e3}
+#kbd{display:flex;flex-wrap:wrap;gap:5px;padding:6px;margin-top:6px;background:#e9eef6;border:1px solid #c9d4e3;border-radius:10px;max-width:420px}
 #kbd button{min-width:40px;padding:7px 9px;border:1px solid #b9c7da;border-radius:8px;background:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
 #kbd button:active{background:#dbe7f7}
 /* result */
@@ -136,6 +136,12 @@ table.tb td.c,table.tb th.c{text-align:center}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 .spin{display:inline-block;width:16px;height:16px;border:3px solid #cbd5e1;border-top-color:var(--blue);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle}
 @keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:640px){header.top{position:static;padding:9px 12px}header.top h1{font-size:15.5px}.btn.ghost{padding:6px 9px;font-size:13px}
+ .testhead{top:0;padding:7px 10px}main{padding:12px 8px 100px}.q{padding:12px 10px}.qn{margin-right:7px}
+ input.a{min-width:0;width:100%;max-width:none}input.a.s{width:56px}.chip{padding:2px 9px}
+ #kbd button{min-width:36px;padding:6px 7px;font-size:16px}
+ .paper{padding:12px 8px;font-size:14px}.paper .hdr{grid-template-columns:1fr}.paper .popts svg{width:110px}.paper .fig svg{max-width:100%}
+ .paper .sc{width:44px}.scale{font-size:10px}.toolbar .btn{padding:8px 12px}}
 @media print{header.top,.toolbar,footer,.submitbar,#kbd{display:none!important}main{padding:0}.paper{border:0}}
 </style>
 </head>
@@ -257,7 +263,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 /* =====================================================================
    CONFIGURARE — completează după instalarea scriptului Google (vezi README)
    ===================================================================== */
-const API_URL = '';            // adresa aplicației web Google Apps Script (…/exec)
+const API_URL = 'https://script.google.com/macros/s/AKfycby8qd4JCAmPPq1NDJJus-RP0lPCAjfgy0qckGJJSBJMHzbd22uF7e9PIw22p6rbvJa_/exec';            // adresa aplicației web Google Apps Script (…/exec)
 const SCOALA  = 'Liceul Teoretic „Dante Alighieri”';
 const PIN_LOCAL = '2026';      // folosit DOAR dacă API_URL este gol (probă pe calculator)
 const NOTA_PROMOVARE = 5;      // sub această notă elevul primește altă variantă
@@ -735,7 +741,8 @@ const $=(s)=>document.querySelector(s);const $$=(s)=>[...document.querySelectorA
 const esc=(s)=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function math(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})}
 function texToHtml(t){try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}}
-function show(id){['scrStart','scrTest','scrResult','scrProf','scrView'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));$('#submitBar').classList.toggle('hidden',id!=='scrTest');$('#kbd').classList.add('hidden');window.scrollTo(0,0)}
+function parkKbd(){const k=$('#kbd');if(k){k.classList.add('hidden');document.body.appendChild(k)}}
+function show(id){parkKbd();['scrStart','scrTest','scrResult','scrProf','scrView'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));$('#submitBar').classList.toggle('hidden',id!=='scrTest');$('#kbd').classList.add('hidden');window.scrollTo(0,0)}
 function normName(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
 function newSeed(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]}
 const LS={get(k,d=null){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -798,7 +805,7 @@ function openTest(){
   $('#testBanner').innerHTML=tm?`<div class="banner"><span>REGIM DE TESTARE — rezultatul nu se salvează · varianta ${t.seed.toString(16)}</span><span><button class="btn sm sec" id="tmNew">Variantă nouă</button> <button class="btn sm sec" id="tmFill">Completează corect</button> <button class="btn sm sec" id="tmSol">Arată soluțiile</button> <button class="btn sm sec" id="tmExit">Ieșire</button></span></div>`:'';
   $('#thWho').textContent=tm?'Profesor (testare)':`${STATE.student.nume} ${STATE.student.prenume}, clasa ${STATE.student.clasa}`;
   $('#thMeta').textContent=`${t.titlu} · ${t.max} p · încercarea ${STATE.attempt}${STATE.attempt>1?' (variantă nouă)':''}`;
-  const body=$('#testBody');body.innerHTML=renderTestHTML(t);math(body);bindInputs(body);updProg();
+  parkKbd();const body=$('#testBody');body.innerHTML=renderTestHTML(t);math(body);bindInputs(body);updProg();
   clearInterval(STATE.timerId);STATE.timerId=setInterval(()=>{const s=Math.floor((Date.now()-STATE.start)/1000);$('#thTimer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+(s>45*60?' (peste 45 min)':'')},1000);
   if(tm){$('#tmNew').onclick=()=>startTest(buildTest(t.id,newSeed()),'testare',null,1);
     $('#tmFill').onclick=()=>{t.items.forEach(it=>it.parts.forEach(p=>{STATE.ans[p.id]=p.type==='set'?p.key.slice():p.key}));openTest()};
@@ -820,7 +827,7 @@ function updProg(){const t=STATE.test;let n=0,f=0;t.items.forEach(it=>it.parts.f
 let kbdTarget=null;
 const KEYS={rad:['√','(',')','+','−','/',','],frac:['/','−',','],num:['−',','],poly:['x','y','a','b','²','³','⁴','(',')','+','−'],dms:[]};
 function showKbd(inp){kbdTarget=inp;const ks=KEYS[inp.dataset.type||'dms']||[];const k=$('#kbd');if(!ks.length){k.classList.add('hidden');return}
-  k.innerHTML=ks.map(x=>`<button type="button" data-k="${x}">${x}</button>`).join('')+'<button type="button" data-k="⌫">⌫</button><button type="button" data-k="ok">OK</button>';k.classList.remove('hidden');
+  (inp.closest('.ansrow')||inp).after(k);k.innerHTML=ks.map(x=>`<button type="button" data-k="${x}">${x}</button>`).join('')+'<button type="button" data-k="⌫">⌫</button><button type="button" data-k="ok">OK</button>';k.classList.remove('hidden');
   k.querySelectorAll('button').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const t=kbdTarget;if(!t)return;const key=b.dataset.k;if(key==='ok'){k.classList.add('hidden');t.blur();return}
     const s=t.selectionStart??t.value.length,e2=t.selectionEnd??s;let v=t.value;
     if(key==='⌫'){if(s===e2&&s>0){t.value=v.slice(0,s-1)+v.slice(e2);t.setSelectionRange(s-1,s-1)}else{t.value=v.slice(0,s)+v.slice(e2);t.setSelectionRange(s,s)}}

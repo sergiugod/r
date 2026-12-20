@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lichidarea restanțelor · Matematica</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4e89'/%3E%3Cpath d='M14 40 L24 50 L50 16' stroke='%23ffb347' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ctext x='40' y='58' font-size='16' font-family='Arial' font-weight='bold' fill='white'%3E%E2%88%9A%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{--blue:#1d4e89;--blue2:#2f6fb5;--bg:#f3f6fb;--card:#fff;--line:#d9e1ec;--txt:#1f2a37;--muted:#64748b;--ok:#16794a;--bad:#c62828;--ink:#1537a8;--red:#d0021b;--acc:#e07a1f}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:16px;line-height:1.5}
+header.top{background:linear-gradient(90deg,#163d6d,#2f6fb5);color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+header.top h1{font-size:18px;margin:0;font-weight:800;letter-spacing:.2px}
+header.top small{display:block;font-weight:400;opacity:.85;font-size:12.5px}
+.btn{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;transition:.15s}
+.btn:hover{filter:brightness(1.1)}
+.btn.sec{background:#e8eef7;color:var(--blue)}
+.btn.ghost{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:7px 12px;font-size:14px}
+.btn.acc{background:var(--acc)}
+.btn.red{background:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:13.5px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:980px;margin:0 auto;padding:18px 14px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(16,24,40,.05)}
+.hidden{display:none!important}
+label.f{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input.t,select.t{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+input.t:focus,select.t:focus{outline:none;border-color:var(--blue2)}
+.grid3{display:grid;grid-template-columns:1fr 1fr 140px;gap:12px}
+@media(max-width:640px){.grid3{grid-template-columns:1fr 1fr}.grid3>div:last-child{grid-column:span 2}}
+.tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:8px}
+.tcard{border:2px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;background:#fff;transition:.15s}
+.tcard:hover{border-color:var(--blue2)}
+.tcard.sel{border-color:var(--blue);background:#eef4fc;box-shadow:0 0 0 3px rgba(47,111,181,.15)}
+.tcard b{display:block;color:var(--blue)}
+.tcard span{font-size:13.5px;color:var(--muted)}
+.note{background:#fff8ec;border:1px solid #f3d6a6;border-radius:10px;padding:10px 12px;font-size:14px}
+.note.blue{background:#eef4fc;border-color:#c9daf0}
+.note.red{background:#fdecec;border-color:#f3b9b9}
+.err{color:var(--bad);font-weight:700;font-size:14px;margin-top:8px}
+/* test */
+.testhead{position:sticky;top:58px;z-index:10;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.testhead .who{font-weight:800}
+.testhead .meta{font-size:13.5px;color:var(--muted)}
+.timer{font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
+.banner{background:#7c3aed;color:#fff;border-radius:10px;padding:8px 12px;font-weight:700;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.qh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.qn{background:var(--blue);color:#fff;font-weight:800;border-radius:8px;min-width:32px;height:30px;display:inline-flex;align-items:center;justify-content:center;margin-right:10px;flex:none}
+.qt{flex:1}
+.qp{font-size:13px;color:var(--muted);white-space:nowrap;font-weight:700}
+.part{margin:10px 0 4px 42px;padding:8px 0;border-top:1px dashed #e6ebf2}
+.part:first-of-type{border-top:0}
+.phead{margin:12px 0 0 42px;font-weight:700}
+@media(max-width:640px){.part,.phead{margin-left:0}}
+.plab{font-weight:700;margin-right:4px}
+.pp{font-size:12px;color:var(--muted);margin-left:6px}
+.ansrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+input.a{min-width:160px;flex:1;max-width:380px;padding:8px 10px;border:1.5px solid #b9c7da;border-radius:9px;font:inherit;font-size:17px;background:#fbfdff}
+input.a:focus{outline:none;border-color:var(--blue2);background:#fff;box-shadow:0 0 0 3px rgba(47,111,181,.15)}
+input.a.s{min-width:60px;max-width:80px;flex:none;text-align:center}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.opt{border:2px solid #cfd9e6;border-radius:10px;padding:7px 12px;cursor:pointer;background:#fff;min-width:44px;text-align:center;user-select:none}
+.opt:hover{border-color:var(--blue2)}
+.opt.on{border-color:var(--blue);background:#e3eefc;box-shadow:0 0 0 2px rgba(29,78,137,.2)}
+.opts.col{flex-direction:column}
+.opts.col .opt{text-align:left}
+.opts.figs .opt{padding:6px;text-align:center}
+.opts.figs .opt svg{display:block;max-width:100%;height:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1.5px solid #cfd9e6;border-radius:20px;padding:3px 11px;cursor:pointer;background:#fff;user-select:none}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.on .katex{color:#fff}
+.fig{margin:8px 0;text-align:center}
+.fig svg{max-width:100%;height:auto}
+.mset{line-height:2.1}
+.submitbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;justify-content:center;align-items:center;z-index:15}
+.submitbar .prog{font-size:14px;color:var(--muted)}
+/* math keyboard */
+#kbd{position:fixed;left:0;right:0;bottom:62px;z-index:30;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:7px;background:#e9eef6;border-top:1px solid #c9d4e3}
+#kbd button{min-width:40px;padding:7px 9px;border:1px solid #b9c7da;border-radius:8px;background:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+#kbd button:active{background:#dbe7f7}
+/* result */
+.big{font-size:42px;font-weight:800;color:var(--blue);line-height:1.1}
+.res-ok{color:var(--ok)}.res-bad{color:var(--bad)}
+table.tb{width:100%;border-collapse:collapse;font-size:14.5px}
+table.tb th,table.tb td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+table.tb th{background:#eaf1fa;font-weight:800;position:sticky;top:0}
+table.tb tr:nth-child(even) td{background:#fafcff}
+table.tb td.c,table.tb th.c{text-align:center}
+.tag{display:inline-block;border-radius:20px;padding:1px 9px;font-size:12.5px;font-weight:800}
+.tag.ok{background:#dff3e8;color:var(--ok)}.tag.bad{background:#fde3e3;color:var(--bad)}
+.tablewrap{overflow:auto;max-height:65vh;border:1px solid var(--line);border-radius:10px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:#f6f9fd;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat b{color:var(--blue);display:block}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs .btn{background:#e8eef7;color:var(--blue)}
+.tabs .btn.on{background:var(--blue);color:#fff}
+/* paper (lucrarea elevului) */
+.paper{background:#fff;width:100%;max-width:800px;margin:0 auto;padding:26px 30px;color:#111;font-family:"Times New Roman",Georgia,serif;font-size:15.5px;line-height:1.45;border:1px solid #ddd}
+.paper h2{text-align:center;font-size:18px;margin:4px 0 2px}
+.paper .sch{text-align:center;font-size:14px}
+.paper .hdr{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin:12px 0;font-size:15px}
+.paper .hdr div{border-bottom:1px solid #999;padding:2px 0}
+.hand{font-family:Caveat,cursive;color:var(--ink);font-size:1.45em;line-height:1.05;font-weight:500}
+.redh{font-family:Caveat,cursive;color:var(--red);font-size:1.4em;font-weight:700;line-height:1}
+.paper table.it{width:100%;border-collapse:collapse}
+.paper table.it td,.paper table.it th{border:1px solid #444;padding:6px 8px;vertical-align:top}
+.paper table.it th{background:#f0f0f0}
+.paper .sc{width:62px;text-align:center}
+.paper .pa{margin:5px 0 5px 10px}
+.paper .wr{display:inline-block;border-bottom:1px dotted #888;min-width:120px;padding:0 6px}
+.mk{font-family:Caveat,cursive;font-weight:700;color:var(--red);font-size:1.5em;margin-left:6px}
+.corr{font-family:Caveat,cursive;color:var(--red);font-size:1.25em;margin-left:8px}
+.circ{display:inline-block;border:2px solid var(--ink);border-radius:22px;padding:0 8px;transform:rotate(-1deg)}
+.circ.red{border-color:var(--red)}
+.paper .popts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:3px 0}
+.paper .popts.figs>span{display:inline-block;border:1px solid #bbb;padding:2px;border-radius:6px}
+.paper .popts.figs>span.circ{border:3px solid var(--ink);border-radius:10px;transform:none}
+.paper .popts svg{width:150px;height:auto;display:block}
+.paper .fig svg{max-width:300px}
+.paper .notabox{display:inline-block;border:2.5px solid var(--red);border-radius:50%;padding:2px 14px;transform:rotate(-6deg)}
+.scale{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+.scale td,.scale th{border:1px solid #666;padding:3px;text-align:center}
+.pdfmode .paper{border:0;max-width:none}
+.avoid{page-break-inside:avoid;break-inside:avoid}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:12px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid #cbd5e1;border-top-color:var(--blue);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media print{header.top,.toolbar,footer,.submitbar,#kbd{display:none!important}main{padding:0}.paper{border:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Lichidarea restanțelor · Matematica</h1><small>Profesor: Sergiu Godovaniuc</small></div>
+  <button class="btn ghost" id="btnProf">Regim profesor</button>
+</header>
+
+<main>
+<!-- ===== ECRAN START ===== -->
+<section id="scrStart">
+  <div class="card">
+    <h2 style="margin:0 0 4px;color:var(--blue)">Bun venit!</h2>
+    <p style="margin:0;color:var(--muted)">Completează datele tale, alege lucrarea restantă și rezolv-o online. Rezultatul ajunge automat la profesor.</p>
+    <div class="grid3">
+      <div><label class="f" for="inNume">Numele</label><input class="t" id="inNume" autocomplete="family-name" placeholder="ex.: Popescu"></div>
+      <div><label class="f" for="inPrenume">Prenumele</label><input class="t" id="inPrenume" autocomplete="given-name" placeholder="ex.: Ana"></div>
+      <div><label class="f" for="inClasa">Clasa</label><input class="t" id="inClasa" placeholder="ex.: 7A"></div>
+    </div>
+    <label class="f">Alege lucrarea</label>
+    <div class="tests" id="testList"></div>
+    <div id="startErr" class="err"></div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="btn" id="btnStart">Începe lucrarea</button>
+      <span id="startBusy" class="hidden"><span class="spin"></span> se verifică…</span>
+    </div>
+  </div>
+  <div class="card hidden" id="resumeCard">
+    <b>Ai o lucrare începută și netrimisă.</b>
+    <div id="resumeInfo" style="color:var(--muted);font-size:14px;margin:4px 0 10px"></div>
+    <button class="btn acc" id="btnResume">Continuă lucrarea</button>
+  </div>
+  <div class="card hidden" id="pendingCard">
+    <b>Există un rezultat netrimis profesorului (lipsă de conexiune).</b>
+    <div style="margin-top:8px"><button class="btn acc" id="btnRetryPending">Trimite din nou</button> <span id="pendingMsg"></span></div>
+  </div>
+  <div class="note blue">
+    <b>Cum se lucrează:</b> scrie răspunsurile în casete (pentru radical folosește butonul <b>√</b> de pe tastatura care apare jos, pentru putere — <b>²</b> sau <b>^</b>, pentru fracție — <b>/</b>, ex.: <i>-7/27</i>). Lucrarea se salvează automat pe dispozitiv. Dacă nu obții cel puțin nota 5, la următoarea încercare vei primi o <b>variantă nouă</b>.
+  </div>
+</section>
+
+<!-- ===== ECRAN TEST ===== -->
+<section id="scrTest" class="hidden">
+  <div id="testBanner"></div>
+  <div class="testhead">
+    <div><div class="who" id="thWho"></div><div class="meta" id="thMeta"></div></div>
+    <div class="timer" id="thTimer">00:00</div>
+  </div>
+  <div id="testBody"></div>
+</section>
+
+<!-- ===== ECRAN REZULTAT ===== -->
+<section id="scrResult" class="hidden">
+  <div class="card" style="text-align:center">
+    <div id="rsTitle" style="color:var(--muted);font-weight:700"></div>
+    <div class="big" id="rsScore"></div>
+    <div style="font-size:22px;font-weight:800;margin-top:4px" id="rsNota"></div>
+    <div id="rsMsg" style="margin-top:10px"></div>
+    <div id="rsSend" style="margin-top:10px;font-size:14px"></div>
+  </div>
+  <div class="card"><b>Punctajul pe itemi</b><div id="rsItems" style="margin-top:8px"></div></div>
+  <div style="text-align:center"><button class="btn sec" id="btnHome">Înapoi la pagina principală</button></div>
+</section>
+
+<!-- ===== PROFESOR ===== -->
+<section id="scrProf" class="hidden">
+  <div class="card" id="profLogin">
+    <h2 style="margin:0 0 6px;color:var(--blue)">Regim profesor</h2>
+    <p style="margin:0 0 8px;color:var(--muted)" id="profLoginInfo">Introdu parola pentru a vedea rezultatele.</p>
+    <input class="t" type="password" id="inPw" placeholder="Parola" style="max-width:320px">
+    <div style="margin-top:10px"><button class="btn" id="btnLogin">Intră</button> <button class="btn sec" id="btnProfBack">Înapoi</button></div>
+    <div id="loginErr" class="err"></div>
+  </div>
+  <div id="profPanel" class="hidden">
+    <div class="toolbar">
+      <div class="tabs"><button class="btn on" data-tab="rez">Rezultate</button><button class="btn" data-tab="testare">Regim de testare</button></div>
+      <div><button class="btn sec sm" id="btnReload">Actualizează</button> <button class="btn sec sm" id="btnLogout">Ieșire</button></div>
+    </div>
+    <div id="tabRez">
+      <div class="stats" id="stats"></div>
+      <div class="filters">
+        <select class="t" id="fTest"><option value="">Toate lucrările</option></select>
+        <select class="t" id="fClasa"><option value="">Toate clasele</option></select>
+        <select class="t" id="fStatut"><option value="">Orice statut</option><option value="Lichidat">Lichidat</option><option value="Nelichidat">Nelichidat</option></select>
+        <select class="t" id="fUlt"><option value="1">Doar ultima încercare</option><option value="0">Toate încercările</option></select>
+        <input class="t" id="fCaut" placeholder="Caută elev…">
+      </div>
+      <div class="tablewrap"><table class="tb" id="tblRez"></table></div>
+      <div id="rezMsg" style="margin-top:8px;color:var(--muted);font-size:14px"></div>
+    </div>
+    <div id="tabTestare" class="hidden">
+      <div class="card">
+        <b>Regim de testare</b>
+        <p style="margin:4px 0 10px;color:var(--muted);font-size:14px">Rezolvă orice lucrare ca un elev. Nimic nu se salvează. Poți genera variante noi și vedea răspunsurile corecte.</p>
+        <div class="tests" id="testListProf"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== VIZUALIZARE LUCRARE ===== -->
+<section id="scrView" class="hidden">
+  <div class="toolbar">
+    <button class="btn sec" id="btnViewBack">Înapoi la listă</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <label style="font-size:14px"><input type="checkbox" id="chkCorr" checked> răspunsurile corecte</label>
+      <button class="btn acc" id="btnPdf">Descarcă PDF</button>
+    </div>
+  </div>
+  <div id="viewBody"></div>
+</section>
+</main>
+<div id="kbd" class="hidden"></div>
+<div class="submitbar hidden" id="submitBar"><span class="prog" id="progTxt"></span><button class="btn acc" id="btnSubmit">Trimite lucrarea</button></div>
+<footer>Profesor: Sergiu Godovaniuc · LT „Dante Alighieri”</footer>
+
+<script>
+/* =====================================================================
+   CONFIGURARE — completează după instalarea scriptului Google (vezi README)
+   ===================================================================== */
+const API_URL = '';            // adresa aplicației web Google Apps Script (…/exec)
+const SCOALA  = 'Liceul Teoretic „Dante Alighieri”';
+const PIN_LOCAL = '2026';      // folosit DOAR dacă API_URL este gol (probă pe calculator)
+const NOTA_PROMOVARE = 5;      // sub această notă elevul primește altă variantă
+const VERSIUNE = 1;
+
+/* =====================================================================
+   1. UTILITARE MATEMATICE
+   ===================================================================== */
+const T = String.raw;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+class Rng{
+  constructor(seed){this.r=mulberry32(seed)}
+  f(){return this.r()}
+  int(a,b){return a+Math.floor(this.r()*(b-a+1))}
+  pick(a){return a[Math.floor(this.r()*a.length)]}
+  bool(){return this.r()<0.5}
+  shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(this.r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+  sample(a,k){return this.shuffle(a).slice(0,k)}
+}
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+class Fr{
+  constructor(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;this.n=n/g;this.d=d/g}
+  add(o){return new Fr(this.n*o.d+o.n*this.d,this.d*o.d)}
+  sub(o){return new Fr(this.n*o.d-o.n*this.d,this.d*o.d)}
+  mul(o){return new Fr(this.n*o.n,this.d*o.d)}
+  div(o){return new Fr(this.n*o.d,this.d*o.n)}
+  cmp(o){return Math.sign(this.n*o.d-o.n*this.d)}
+  tex(){if(this.d===1)return String(this.n);return (this.n<0?'-':'')+T`\frac{${Math.abs(this.n)}}{${this.d}}`}
+  txt(){return this.d===1?String(this.n):this.n+'/'+this.d}
+}
+function sqfree(n){for(let k=2;k*k<=n;k++)if(n%(k*k)===0)return false;return true}
+function sqrtSimp(n){let k=1,m=n;for(let f=2;f*f<=m;f++){while(m%(f*f)===0){m/=f*f;k*=f}}return[k,m]}
+// sumă de radicali: obiect {radicand:coeficient}, cheia '1' = termenul liber
+function rs(c,n){if(n===1)return{'1':c};const[k,m]=sqrtSimp(n);return m===1?{'1':c*k}:{[m]:c*k}}
+function rsAdd(...as){const o={};for(const a of as)for(const k in a)o[k]=(o[k]||0)+a[k];for(const k in o)if(o[k]===0)delete o[k];return o}
+function rsScale(a,c){const o={};for(const k in a)o[k]=a[k]*c;return o}
+function rsMul(a,b){let o={};for(const k1 in a)for(const k2 in b){o=rsAdd(o,rs(a[k1]*b[k2],(+k1)*(+k2)))}return o}
+function rsKeys(a){return Object.keys(a).sort((x,y)=>(x==='1')-(y==='1')||(+x)-(+y))}
+function rsTex(a){const ks=rsKeys(a);if(!ks.length)return'0';let s='';ks.forEach((k,i)=>{const c=a[k];const ac=Math.abs(c);let t;
+  const kk=String(k).replace('.','{,}');
+  if(k==='1')t=String(ac);else t=(ac===1?'':String(ac))+T`\sqrt{${kk}}`;
+  s+=(i===0?(c<0?'-':''):(c<0?' - ':' + '))+t});return s}
+function rsTxt(a){const ks=rsKeys(a);if(!ks.length)return'0';let s='';ks.forEach((k,i)=>{const c=a[k];const ac=Math.abs(c);
+  const kk=String(k).replace('.',',');
+  const t=k==='1'?String(ac):(ac===1?'':String(ac))+'√'+kk;s+=(i===0?(c<0?'-':''):(c<0?'-':'+'))+t});return s}
+const dec=(x)=>String(x).replace('.',',');           // 2.5 -> "2,5"
+const dtex=(x)=>String(x).replace('.','{,}');        // pentru LaTeX
+function sgnTerm(t,first){ // t: string care poate începe cu '-'
+  if(first)return t; return t.startsWith('-')?' - '+t.slice(1):' + '+t}
+function joinTerms(arr){return arr.filter(t=>t!=='').map((t,i)=>sgnTerm(t,i===0)).join('')}
+function mono(c,v){ // monom în format text: mono(-3,'a^2x') -> "-3a^2x"
+  if(c===0)return'';if(!v)return String(c);if(c===1)return v;if(c===-1)return'-'+v;return c+v}
+const ptex=(s)=>s.replace(/\^(\d+)/g,'^{$1}').replace(/\*/g,'\\cdot ').replace(/ - /g,' - ');
+// grade / minute / secunde
+const toS=(d,m,s)=>d*3600+m*60+s;
+const fromS=(t)=>[Math.floor(t/3600),Math.floor(t%3600/60),t%60];
+const dmsTex=([d,m,s])=>`${d}^\\circ`+(m||s?` ${m}'`:'')+(s?` ${s}''`:'');
+const dmsTxt=([d,m,s])=>`${d}°`+(m||s?` ${m}′`:'')+(s?` ${s}″`:'');
+
+/* ---------- polinoame (pentru calcul algebric) ---------- */
+function monoKey(vars){return Object.keys(vars).filter(k=>vars[k]).sort().map(k=>vars[k]===1?k:k+'^'+vars[k]).join('*')}
+function keyVars(key){const o={};if(!key)return o;key.split('*').forEach(p=>{const[v,e]=p.split('^');o[v]=e?+e:1});return o}
+function pconst(c){return c?{'':c}:{}}
+function pvar(v){return{[v]:1}}
+function padd(a,b){const o={...a};for(const k in b){o[k]=(o[k]||0)+b[k];if(Math.abs(o[k])<1e-12)delete o[k]}return o}
+function pneg(a){const o={};for(const k in a)o[k]=-a[k];return o}
+function pmul(a,b){let o={};for(const k1 in a)for(const k2 in b){const v=keyVars(k1),w=keyVars(k2);for(const x in w)v[x]=(v[x]||0)+w[x];o=padd(o,{[monoKey(v)]:a[k1]*b[k2]})}return o}
+function ppow(a,n){let o={'':1};for(let i=0;i<n;i++)o=pmul(o,a);return o}
+function peq(a,b){const ks=new Set([...Object.keys(a),...Object.keys(b)]);for(const k of ks)if(Math.abs((a[k]||0)-(b[k]||0))>1e-9)return false;return true}
+function normAlg(s){return String(s).replace(/[−–—]/g,'-').replace(/[·•×]/g,'*').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4').replace(/⁵/g,'^5').replace(/⁶/g,'^6').replace(/\s+/g,'').toLowerCase()}
+function parsePoly(src){
+  src=normAlg(src);let i=0;
+  const peek=()=>src[i];
+  function expr(){let p=unary();while(peek()==='+'||peek()==='-'){const op=src[i++];const q=unaryNoSign();p=op==='+'?padd(p,q):padd(p,pneg(q))}return p}
+  function unaryNoSign(){return term()}
+  function unary(){if(peek()==='-'){i++;return pneg(term())}if(peek()==='+'){i++}return term()}
+  function term(){let p=power();while(i<src.length){const c=peek();if(c==='*'){i++;p=pmul(p,power())}else if(/[0-9a-z(]/.test(c)){p=pmul(p,power())}else break}return p}
+  function power(){let b=primary();while(peek()==='^'){i++;const m=src.slice(i).match(/^\d+/);if(!m)throw 0;i+=m[0].length;b=ppow(b,+m[0])}return b}
+  function primary(){const c=peek();if(c==='('){i++;const p=expr();if(peek()!==')')throw 0;i++;return p}
+    const m=src.slice(i).match(/^\d+/);if(m){i+=m[0].length;return pconst(+m[0])}
+    if(c&&/[a-z]/.test(c)){i++;return pvar(c)}throw 0}
+  try{if(!src)return null;const p=expr();return i===src.length?p:null}catch(e){return null}
+}
+function splitTop(s){const out=[];let cur='',d=0;for(const c of s){if(c==='(')d++;if(c===')')d--;if((c==='+'||c==='-')&&d===0&&cur!==''){out.push(cur);cur=c}else cur+=c}if(cur!=='')out.push(cur);return out}
+function topGroups(s){const g=[];let d=0,st=-1;for(let i=0;i<s.length;i++){if(s[i]==='('){if(d===0)st=i;d++}else if(s[i]===')'){d--;if(d===0)g.push(s.slice(st+1,i))}}return g}
+function isExpanded(s){s=normAlg(s);if(s.includes('('))return false;const ts=splitTop(s);for(const t of ts){const m=t.replace(/^[+-]/,'');if(!/^\d*(?:[a-z](?:\^\d+)?)*$/.test(m.replace(/\*/g,'')))return false;const L=m.replace(/[^a-z]/g,'');if(new Set(L).size!==L.length)return false}return ts.length}
+function factorInfo(s){s=normAlg(s);const ts=splitTop(s);if(ts.length!==1||!s.includes('('))return{fact:false};let full=true;
+  for(const g of topGroups(s)){const p=parsePoly(g);if(!p)continue;const ks=Object.keys(p);if(ks.length<2)continue;
+    let gg=0;ks.forEach(k=>gg=gcd(gg,p[k]));if(gg>1)full=false;
+    const vs=ks.map(keyVars);const all=new Set(vs.flatMap(v=>Object.keys(v)));for(const v of all)if(vs.every(o=>o[v]>0))full=false}
+  return{fact:true,full}}
+
+/* ---------- citirea răspunsurilor ---------- */
+function normRad(s){return String(s).replace(/sqrt|rad/gi,'√').replace(/[vV]/g,'√').replace(/[−–—]/g,'-').replace(/[·•×*\s]/g,'').replace(/,/g,'.')}
+function parseRad(s){s=normRad(s);if(!s)return null;const ts=splitTop(s);const map={};let ns=false;
+  for(const t of ts){const m=t.match(/^([+-]?)(\d+(?:\.\d+)?)?(?:√\(?(\d+(?:\.\d+)?)\)?)?$/);if(!m||(m[2]===undefined&&m[3]===undefined))return null;
+    const sg=m[1]==='-'?-1:1;const c=m[2]!==undefined?parseFloat(m[2]):1;let key='1';
+    if(m[3]!==undefined){const rv=parseFloat(m[3]);if(rv===1||rv===0){ns=true;key=rv===1?'1':'0'}else{key=String(rv);if(!Number.isInteger(rv)||!sqfree(rv))ns=true}}
+    if(c===0||key==='0'){ns=true;continue}
+    map[key]=(map[key]||0)+sg*c}
+  for(const k in map){map[k]=Math.round(map[k]*1e6)/1e6;if(map[k]===0)delete map[k]}
+  return{map,raw:ts.length,ns}}
+function sameMap(a,b){const ks=new Set([...Object.keys(a),...Object.keys(b)]);for(const k of ks)if(Math.abs((a[k]||0)-(b[k]||0))>1e-9)return false;return true}
+function parseNum(s){s=String(s).replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/,/g,'.');const m=s.match(/-?\d+(?:\.\d+)?/);return m?parseFloat(m[0]):NaN}
+function parseFr(s){s=String(s).replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/,/g,'.').replace(/^x=/i,'');
+  let m=s.match(/^(-?)(\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/);if(!m)return null;
+  const toF=(x)=>{const p=x.split('.');const d=p[1]?10**p[1].length:1;return new Fr(Math.round(parseFloat(x)*d),d)};
+  let f=toF(m[2]);if(m[3]!==undefined){const q=toF(m[3]);if(q.n===0)return null;f=f.div(q)}
+  return m[1]==='-'?new Fr(-f.n,f.d):f}
+
+/* ---------- notare ---------- */
+function gradePart(p,a){
+  const P=p.pts;const empty=(a===undefined||a===null||a===''||(Array.isArray(a)&&!a.length&&p.type!=='set'));
+  if(p.type==='set'){const s=new Set(a||[]);const k=new Set(p.key);let err=0;for(const x of s)if(!k.has(x))err++;for(const x of k)if(!s.has(x))err++;
+    if(!a||!a.length)return{pts:0,ok:false};return{pts:err===0?P:(err===1?Math.max(P-1,0):0),ok:err===0}}
+  if(empty)return{pts:0,ok:false};
+  switch(p.type){
+    case'choice':return{pts:a===p.key?P:0,ok:a===p.key};
+    case'num':{const v=parseNum(a);const ok=!isNaN(v)&&Math.abs(v-p.key)<=(p.tol??1e-6);return{pts:ok?P:0,ok}}
+    case'frac':{const f=parseFr(a);const ok=!!f&&f.cmp(p.keyFr)===0;return{pts:ok?P:0,ok}}
+    case'rad':{const r=parseRad(a);if(!r||!sameMap(r.map,p.keyMap))return{pts:0,ok:false};
+      let good=r.raw===Object.keys(r.map).length;if(p.simplest&&r.ns)good=false;if(p.single&&r.raw!==1)good=false;
+      return good?{pts:P,ok:true}:{pts:0,ok:false}}
+    case'poly':{const q=parsePoly(a);if(!q||!peq(q,p.keyPoly))return{pts:0,ok:false};
+      if(p.mode==='expanded'){const n=isExpanded(a);return n&&n===Object.keys(q).length?{pts:P,ok:true}:{pts:0,ok:false}}
+      if(p.mode==='factored'){const fi=factorInfo(a);if(!fi.fact)return{pts:0,ok:false};return fi.full?{pts:P,ok:true}:{pts:Math.max(P-1,1),ok:'partial'}}
+      return{pts:P,ok:true}}
+    case'dms':{if(!Array.isArray(a))return{pts:0,ok:false};const v=a.map(x=>parseInt(String(x).replace(/\D/g,'')||'0',10));
+      if(a.every(x=>String(x).trim()===''))return{pts:0,ok:false};
+      const ok=toS(...v)===toS(...p.key);if(!ok)return{pts:0,ok:false};
+      return v[1]<60&&v[2]<60?{pts:P,ok:true}:{pts:Math.max(P-1,0),ok:'partial'}}
+  }return{pts:0,ok:false}}
+function notaDin(p,max){const pc=max?p/max*100:0;if(pc>=96)return 10;if(pc>=90)return 9;if(pc>=74)return 8;if(pc>=58)return 7;if(pc>=42)return 6;if(pc>=25)return 5;if(pc>=17)return 4;if(pc>=9)return 3;if(pc>0)return 2;return 1}
+function scaleRows(max){const th=[[1,0,0],[2,1,8],[3,9,16],[4,17,24],[5,25,41],[6,42,57],[7,58,73],[8,74,89],[9,90,95],[10,96,100]];
+  const pts=[];for(let n=1;n<=10;n++){let lo=null,hi=null;for(let p=0;p<=max;p++)if(notaDin(p,max)===n){if(lo===null)lo=p;hi=p}pts.push(lo===null?'—':(lo===hi?lo:lo+'–'+hi))}
+  return{th,pts}}
+
+/* =====================================================================
+   2. GENERATOARELE DE TESTE (fiecare încercare = variantă nouă)
+   Structura: item {text, fig, parts:[{label, head, prompt, type, pts, key, sol, opts, pre, post}]}
+   ===================================================================== */
+function P(o){return o} // doar pentru lizibilitate
+
+/* ---------- ES1: Numere reale (clasa a VII-a), 75 p ---------- */
+function genES1(r){
+  const items=[];
+  // Item 1 — mulțimi
+  const pool=[],seen=new Set();
+  const add=(l,t,c)=>{if(seen.has(t))return;seen.add(t);pool.push({l,t,c})};
+  {const n=r.int(20,199);add(String(n),String(n),'N')}
+  {const k=r.int(4,12);add(T`\sqrt{${k*k}}`,'√'+k*k,'N')}
+  {const m=r.int(3,9),k=r.int(2,9);add(T`\frac{${k*m}}{${m}}`,`${k*m}/${m}`,'N')}
+  add('0','0','N');
+  {const n=r.int(11,99);add('-'+n,'−'+n,'Z')}
+  {const a=r.int(1,15),b=r.int(1,9);add(`-${a}{,}${b}`,`−${a},${b}`,'Q')}
+  {const a=r.int(2,20),b=r.int(1,9);add(`${a}{,}${b}`,`${a},${b}`,'Q')}
+  {const d=r.int(1,8);add(`-0{,}(${d})`,`−0,(${d})`,'Q')}
+  {const q=r.pick([3,6,7,9,11]);add(T`\frac{1}{${q}}`,'1/'+q,'Q')}
+  {const c=r.pick([3,5,7]),b=r.int(1,c-1),a=r.int(2,6);add(T`-${a}\frac{${b}}{${c}}`,`−${a} ${b}/${c}`,'Q')}
+  {const p=r.pick([2,3,5,6,7,10,11]);add(T`\sqrt{${p}}`,'√'+p,'I')}
+  {const q=r.pick([2,3,5,7]);add(T`\frac{\sqrt{${q}}}{2}`,`√${q}/2`,'I')}
+  const M=r.shuffle(pool);const idx=M.map((_,i)=>i);
+  const A=idx.filter(i=>M[i].c==='N'),B=idx.filter(i=>'NZ'.includes(M[i].c)),C=idx.filter(i=>M[i].c!=='I');
+  const S={A,B,C};
+  const U=(x,y)=>[...new Set([...x,...y])].sort((a,b)=>a-b),I=(x,y)=>x.filter(i=>y.includes(i)),D=(x,y)=>x.filter(i=>!y.includes(i));
+  const ops=r.sample([[T`A\cup B`,U(A,B)],[T`A\cap B`,I(A,B)],[T`C\cap A`,I(C,A)],[T`B\setminus A`,D(B,A)],[T`C\cap B`,I(C,B)],[T`C\setminus B`,D(C,B)],[T`C\setminus A`,D(C,A)],[T`A\cup C`,U(A,C)]],4);
+  const opts=M.map(e=>({l:'$'+e.l+'$',t:e.t}));
+  const Mhtml='<div class="mset">$M=\\{$ '+M.map(e=>'$'+e.l+'$').join('; ')+' $\\}$</div>';
+  const L='abcdefg';
+  const parts=[
+    {label:'a)',prompt:T`$A=\{x\in M\mid x\in\mathbb{N}\}$`,type:'set',pts:2,key:A,opts,pre:'A ='},
+    {label:'b)',prompt:T`$B=\{x\in M\mid x\in\mathbb{Z}\}$`,type:'set',pts:2,key:B,opts,pre:'B ='},
+    {label:'c)',prompt:T`$C=\{x\in M\mid x\in\mathbb{Q}\}$`,type:'set',pts:2,key:C,opts,pre:'C ='},
+    ...ops.map((o,j)=>({head:j===0?'Efectuați (alegeți elementele mulțimii obținute):':'',label:L[3+j]+')',prompt:'$'+o[0]+'$',type:'set',pts:2,key:o[1],opts}))];
+  items.push({text:'Fie mulțimea '+Mhtml+'Enumerați elementele mulțimilor (atingeți elementele potrivite):',parts});
+
+  // Item 2 — comparare
+  const PER=[['0{,}(1)',1,9],['0{,}(2)',2,9],['0{,}(3)',1,3],['0{,}(4)',4,9],['0{,}(5)',5,9],['0{,}(6)',2,3],['0{,}(7)',7,9],['0{,}1(6)',1,6],['0{,}8(3)',5,6],['0{,}2(7)',5,18],['0{,}6(1)',11,18],['0{,}0(3)',1,30]];
+  let Lt,Lv;
+  if(r.bool()){const p=r.pick(PER),q=r.int(2,4),s=r.pick(PER.filter(x=>x!==p));
+    Lt=T`\left[${p[0]}-\left(\frac{1}{${q}}\right)^{2}\right]:${s[0]}`;Lv=new Fr(p[1],p[2]).sub(new Fr(1,q*q)).div(new Fr(s[1],s[2]))}
+  else{const s=r.pick(PER),a=r.int(1,8),d=r.int(1,8);
+    Lt=T`${s[0]}\cdot\left[\frac{${a}}{99}-0{,}(${d})\right]`;Lv=new Fr(s[1],s[2]).mul(new Fr(a,99).sub(new Fr(d,9)))}
+  const RS=[[T`\left(-\frac{1}{2}\right)^{3}`,new Fr(-1,8)],[T`\left(\frac{1}{3}\right)^{2}`,new Fr(1,9)],[T`\left(-\frac{1}{3}\right)^{3}`,new Fr(-1,27)],[T`\left(\frac{1}{2}\right)^{2}`,new Fr(1,4)],[T`\left(-\frac{1}{2}\right)^{4}`,new Fr(1,16)]];
+  const R=r.pick(RS);const c=Lv.cmp(R[1]);const signs=['<','>','='];const sk=c<0?0:c>0?1:2;
+  items.push({text:T`Comparați: $\;${Lt}\;\;\boxed{\;?\;}\;\;${R[0]}$`,parts:[
+    {label:'a)',prompt:'Calculați valoarea expresiei din stânga (fracție ordinară, ex.: -3/4):',type:'frac',pts:4,keyFr:Lv,key:Lv.txt(),sol:Lv.tex()},
+    {label:'b)',prompt:'Alegeți semnul care face propoziția adevărată:',type:'choice',pts:3,opts:signs.map(x=>({l:'$'+x+'$',t:x})),key:sk,sol:signs[sk]}]});
+
+  // Item 3 — forma cea mai simplă
+  {const p=r.pick([2,3,5,6,7]),a=r.int(3,15),b=r.int(2,9);const k3a=rs(a+b,p);
+   const [p1,p2]=r.sample([2,3,5,7],2);let c1,c2,c3,c4;do{c1=r.int(2,9);c2=r.int(2,9);c3=r.int(2,9);c4=r.int(2,9)}while(c1+c3===0||c4-c2===0);
+   const k3b=rsAdd(rs(c1,p1),rs(-c2,p2),rs(c3,p1),rs(c4,p2));
+   const [b1,b2]=r.sample([2,3,5],2);const sq=(base)=>r.pick([2,3,4,5,6,7,8,9].filter(s=>s*s*base<=500));
+   let terms,k3c;do{terms=[b1,b2,b1,b2].map(b=>[r.pick([-1,1])*r.int(2,9),b,sq(b)]);terms[0][0]=Math.abs(terms[0][0]);
+     k3c=rsAdd(...terms.map(([c,b,s])=>rs(c,s*s*b)))}while(Object.keys(k3c).length<2);
+   const ord=r.shuffle(terms);
+   const texC=joinTerms(ord.map(([c,b,s])=>(c<0?'-':'')+Math.abs(c)+T`\sqrt{${s*s*b}}`));
+   const texB=joinTerms([c1+T`\sqrt{${p1}}`,'-'+c2+T`\sqrt{${p2}}`,c3+T`\sqrt{${p1}}`,c4+T`\sqrt{${p2}}`]);
+   items.push({text:'Aduceți la forma cea mai simplă expresia:',parts:[
+     {label:'a)',prompt:T`$${a}\sqrt{${p}}+${b}\sqrt{${p}}=$`,type:'rad',simplest:true,pts:2,keyMap:k3a,key:rsTxt(k3a),sol:rsTex(k3a)},
+     {label:'b)',prompt:'$'+texB+'=$',type:'rad',simplest:true,pts:3,keyMap:k3b,key:rsTxt(k3b),sol:rsTex(k3b)},
+     {label:'c)',prompt:'$'+texC+'=$',type:'rad',simplest:true,pts:5,keyMap:k3c,key:rsTxt(k3c),sol:rsTex(k3c)}]})}
+
+  // Item 4 — proprietățile radicalilor
+  {const b=r.pick([2,3,5,6,7,10]);let u,v;do{u=r.int(1,4);v=r.int(1,4)}while(u===v);const m=b*u*u,n=b*v*v;const a4=-b*u*v;
+   const b2=r.pick([2,3,6,7,11]),v2=r.int(2,5),w=r.int(3,9);const N=b2*v2*v2,Mm=N*w*w;
+   const fr=r.pick([[2,7],[3,5],[2,5],[5,3],[3,7],[5,4],[4,7]]),res=r.int(1,3);const sec=new Fr(res*res*fr[1],fr[0]);
+   const secTex=sec.n>sec.d&&sec.d>1?`${Math.floor(sec.n/sec.d)}\\frac{${sec.n%sec.d}}{${sec.d}}`:sec.tex();
+   items.push({text:'Calculați folosind proprietățile radicalilor:',parts:[
+     {label:'a)',prompt:T`$\sqrt{${m}}\cdot\left(-\sqrt{${n}}\right)=$`,type:'rad',pts:2,keyMap:{'1':a4},key:String(a4),sol:String(a4)},
+     {label:'b)',prompt:T`$\sqrt{${Mm}}:\sqrt{${N}}=$`,type:'rad',pts:3,keyMap:{'1':w},key:String(w),sol:String(w)},
+     {label:'c)',prompt:T`$\sqrt{\frac{${fr[0]}}{${fr[1]}}}\cdot\sqrt{${secTex}}=$`,type:'rad',pts:3,keyMap:{'1':res},key:String(res),sol:String(res)}]})}
+
+  // Item 5 — puteri
+  {const p=r.pick([2,3,5]);const tot=p===5?4:r.pick([4,6]);const m=r.int(1,tot-1),n=tot-m;const v1=p**(tot/2);
+   const q=r.pick([2,3,5,6,7]),k=5,v2=q**2;const s=r.pick([5,6,7,10,11,13]);const t=r.int(2,9),u=r.pick([2,3,5,7]);
+   items.push({text:'Aplicând regulile de calcul cu puteri, scrieți cât mai simplu:',parts:[
+     {label:'a)',prompt:T`$\left(\sqrt{${p}}\right)^{${m}}\cdot\left(\sqrt{${p}}\right)^{${n}}=$`,type:'rad',simplest:true,pts:3,keyMap:{'1':v1},key:String(v1),sol:String(v1)},
+     {label:'b)',prompt:T`$\left(\sqrt{${q}}\right)^{${k}}:\sqrt{${q}}=$`,type:'rad',simplest:true,pts:3,keyMap:{'1':v2},key:String(v2),sol:String(v2)},
+     {label:'c)',prompt:T`$\left(\sqrt{${s}}\right)^{2}=$`,type:'rad',pts:1,keyMap:{'1':s},key:String(s),sol:String(s)},
+     {label:'d)',prompt:T`$\left(${t}\sqrt{${u}}\right)^{0}=$`,type:'rad',pts:1,keyMap:{'1':1},key:'1',sol:'1'}]})}
+
+  // Item 6 — introducerea factorului sub radical
+  {const k=r.int(2,6),p=r.pick([2,3,5,6,7]);const D=r.int(11,19),q=r.pick([2,3,5]);const rad2=Number((D*D*q/100).toFixed(4));
+   const z=r.pick([3,5,6,7,11]);
+   const o6=[T`$-\sqrt{${z}a^{2}}$`,T`$\sqrt{${z}a^{2}}$`,T`$-\sqrt{${z}a}$`,T`$\sqrt{-${z}a^{2}}$`];const ord=r.shuffle([0,1,2,3]);
+   items.push({text:'Introduceți factorul sub radical:',parts:[
+     {label:'a)',prompt:T`$${k}\sqrt{${p}}=$`,type:'rad',single:true,pts:2,keyMap:{[k*k*p]:1},key:'√'+k*k*p,sol:T`\sqrt{${k*k*p}}`},
+     {label:'b)',prompt:T`$-${dtex(D/10)}\sqrt{${q}}=$`,type:'rad',single:true,pts:2,keyMap:{[String(rad2)]:-1},key:'-√'+dec(rad2),sol:T`-\sqrt{${dtex(rad2)}}`},
+     {label:'c)',prompt:T`$a\sqrt{${z}}$, dacă $a<0$:`,type:'choice',pts:2,opts:ord.map(i=>({l:o6[i],t:o6[i].replace(/\$/g,'')})),key:ord.indexOf(0),sol:o6[0].replace(/\$/g,'')}]})}
+
+  // Item 7 — scoaterea factorului de sub radical
+  {let m,k;do{m=r.pick([6,10,14,15,21,22,26,30,33,35,42,46,546,77,78,91]);k=r.pick([10,20,30,12,15,25])}while(k*k*m>99999);
+   const s=r.int(2,5),t=r.pick([2,3,5,7]);const c=s*s*t;
+   const o7=[T`$-${s}a\sqrt{${t}}$`,T`$${s}a\sqrt{${t}}$`,T`$-${s}\sqrt{${t}}$`,T`$${s}a^{2}\sqrt{${t}}$`];const ord=r.shuffle([0,1,2,3]);
+   items.push({text:'Scoateți factorul de sub radical:',parts:[
+     {label:'a)',prompt:T`$\sqrt{${k*k*m}}=$`,type:'rad',simplest:true,pts:3,keyMap:{[m]:k},key:k+'√'+m,sol:T`${k}\sqrt{${m}}`},
+     {label:'b)',prompt:T`$\sqrt{${c}a^{2}}$, dacă $a\le 0$:`,type:'choice',pts:3,opts:ord.map(i=>({l:o7[i],t:o7[i].replace(/\$/g,'')})),key:ord.indexOf(0),sol:o7[0].replace(/\$/g,'')}]})}
+
+  // Item 8 — expresie cu module
+  {let p,q,m,k,s,E;do{[p,q]=r.sample([2,3,5,6,7],2);m=r.int(1,6);k=r.int(1,4);s=r.int(2,3);
+     const v=m-k*Math.sqrt(p);if(Math.abs(v)<0.2)continue;const t1=v>0?rsAdd({'1':m},rs(-k,p)):rsAdd({'1':-m},rs(k,p));
+     const t2=Math.sqrt(q)>Math.sqrt(p)?rsAdd(rs(1,q),rs(-1,p)):rsAdd(rs(1,p),rs(-1,q));
+     const t3=rsMul(rs(s,p),rsAdd({'1':1},rs(-1,q)));E=rsAdd(t1,rsScale(t2,-1),t3);break}while(true);
+   const tex=T`E=\left|${m}-${k===1?'':k}\sqrt{${p}}\right|-\sqrt{\left(\sqrt{${q}}-\sqrt{${p}}\right)^{2}}+\sqrt{${s*s*p}}\left(1-\sqrt{${q}}\right)`;
+   items.push({text:'Calculați valoarea expresiei:<div style="margin:6px 0">$'+tex+'$</div>',parts:[
+     {label:'',prompt:'$E=$',type:'rad',simplest:true,pts:6,keyMap:E,key:rsTxt(E),sol:rsTex(E)}]})}
+
+  // Item 9 — terenul agricol (dreptunghi)
+  {const p=r.pick([2,3,5]);let a,x,b,y,cAB;do{a=r.int(2,5);x=r.int(2,4);b=r.int(1,3);y=r.int(2,5);cAB=a*x-b*y}while(cAB<2||x===y);
+   const c=r.int(2,9);const g=r.int(12,25);
+   const per=rs(2*(cAB+c),p);const area=cAB*c*p;const kg=area*g/1000;
+   const abTxt=`${a}√${x*x*p} − ${b===1?'':b}√${y*y*p}`,adTxt=`${c}√${p}`;
+   const fig=`<svg viewBox="0 0 300 200" width="300" height="200" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman,serif" font-size="17"><rect x="70" y="50" width="190" height="120" fill="#cfe0f3" stroke="#1b2d5a" stroke-width="2"/>
+     <g fill="#0b1c6b"><rect x="70" y="50" width="12" height="12"/><rect x="248" y="50" width="12" height="12"/><rect x="70" y="158" width="12" height="12"/><rect x="248" y="158" width="12" height="12"/></g>
+     <line x1="72" y1="32" x2="258" y2="32" stroke="#222" marker-start="url(#ar)" marker-end="url(#ar)"/><line x1="50" y1="52" x2="50" y2="168" stroke="#222" marker-start="url(#ar)" marker-end="url(#ar)"/>
+     <defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+     <text x="165" y="24" text-anchor="middle">${abTxt}</text><text x="8" y="115">${adTxt}</text>
+     <text x="60" y="45">A</text><text x="264" y="45">B</text><text x="264" y="190">C</text><text x="58" y="190">D</text></svg>`;
+   items.push({text:`Un teren agricol are forma dreptunghiului ABCD din desen (unitatea de măsură — metrul).`,fig,parts:[
+     {label:'a)',prompt:'Câți metri de gard sunt necesari pentru a îngrădi terenul? (forma cea mai simplă, ex.: 18√2)',type:'rad',simplest:true,pts:5,keyMap:per,key:rsTxt(per),sol:rsTex(per)+'\\ \\text{m}',post:'m'},
+     {label:'b)',prompt:`Câte kg de semințe de trifoi sunt necesare, dacă se recomandă ${g} g la 1 m²?`,type:'num',tol:0.011,pts:5,key:kg,sol:dtex(+kg.toFixed(3))+'\\ \\text{kg}',post:'kg'}]})}
+  return items;
+}
+
+/* ---------- ES2: Noțiuni geometrice fundamentale (clasa a VII-a), 50 p ---------- */
+const SV=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman,serif" font-style="italic" font-size="16">${inner}</svg>`;
+const Ln=(a,b,w=1.6)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#222" stroke-width="${w}"/>`;
+const Pt=(p,lab,dx=5,dy=-6)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.8" fill="#222"/><text x="${(p[0]+dx).toFixed(1)}" y="${(p[1]+dy).toFixed(1)}">${lab}</text>`;
+function Tk(a,b,n){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux;let s='';
+  for(let i=0;i<n;i++){const o=(i-(n-1)/2)*5;const cx=mx+ux*o,cy=my+uy*o;s+=Ln([cx+nx*6,cy+ny*6],[cx-nx*6,cy-ny*6],1.4)}return s}
+const pol=(c,R,deg)=>[c[0]+R*Math.cos(deg*Math.PI/180),c[1]-R*Math.sin(deg*Math.PI/180)];
+const ext=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+function arc(c,R,d1,d2){const a=pol(c,R,d1),b=pol(c,R,d2);const large=Math.abs(d2-d1)>180?1:0;return`<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)} A${R} ${R} 0 ${large} ${d2>d1?0:1} ${b[0].toFixed(1)} ${b[1].toFixed(1)}" fill="none" stroke="#222" stroke-width="1.2"/>`}
+function rightMark(c,d1,d2,s=12){const a=pol(c,s,d1),b=pol(c,s,d2),m=[a[0]+b[0]-c[0],a[1]+b[1]-c[1]];return`<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)} L${m[0].toFixed(1)} ${m[1].toFixed(1)} L${b[0].toFixed(1)} ${b[1].toFixed(1)}" fill="none" stroke="#222" stroke-width="1.2"/>`}
+
+function figScenario(r){
+  if(r.bool()){ // A ∈ BC, D ∉ BC, [AB]≡[AC], [BD]≡[DC]
+    const cond=T`$A\in BC,\ D\notin BC,\ [AB]\equiv[AC]$ și $[BD]\equiv[DC]$`;
+    const B=[25,110],C=[175,110];
+    const f0=()=>{const A=[100,110],D=[100,30];return SV(200,135,Ln([10,110],[190,110])+Ln(B,D)+Ln(D,C)+Tk(B,A,1)+Tk(A,C,1)+Tk(B,D,2)+Tk(D,C,2)+Pt(B,'B',-4,20)+Pt(A,'A',-4,20)+Pt(C,'C',-4,20)+Pt(D,'D',6,-4))};
+    const f1=()=>{const A=[65,110],D=[100,30];return SV(200,135,Ln([10,110],[190,110])+Ln(B,D)+Ln(D,C)+Tk(B,D,2)+Tk(D,C,2)+Pt(B,'B',-4,20)+Pt(A,'A',-4,20)+Pt(C,'C',-4,20)+Pt(D,'D',6,-4))};
+    const f2=()=>{const A=[100,110],D=[175,110],C2=[130,110],B2=[70,110];return SV(200,135,Ln([10,110],[190,110])+Tk(B2,A,1)+Tk(A,C2,1)+Pt(B2,'B',-4,20)+Pt(A,'A',-4,20)+Pt(C2,'C',-4,20)+Pt(D,'D',-4,20))};
+    const f3=()=>{const A=[100,55],D=[100,128];return SV(200,135,Ln([10,95],[190,95])+Ln(B.map((v,i)=>i?95:v),A)+Ln(A,[175,95])+Ln([25,95],D)+Ln(D,[175,95])+Tk([25,95],A,1)+Tk(A,[175,95],1)+Pt([25,95],'B',-4,-8)+Pt([175,95],'C',-4,-8)+Pt(A,'A',6,-4)+Pt(D,'D',8,4))};
+    return{cond,figs:[f0(),f1(),f2(),f3()]};
+  }else{ // M ∈ [AB, N ∈ [AC, K ∈ [AD și N ∈ MK
+    const cond=T`$M\in[AB,\ N\in[AC,\ K\in[AD$ și $N\in MK$`;
+    const A=[30,110];const dB=50,dC=25,dD=3;
+    const ray=(deg,lab)=>{const e=pol(A,170,deg);return Ln(A,e)+`<text x="${(e[0]-4).toFixed(1)}" y="${(e[1]-6).toFixed(1)}">${lab}</text>`};
+    const inter=(P1,P2,deg)=>{const d=[Math.cos(deg*Math.PI/180),-Math.sin(deg*Math.PI/180)];const ex=P2[0]-P1[0],ey=P2[1]-P1[1];const den=d[0]*ey-d[1]*ex;const t=((P1[0]-A[0])*ey-(P1[1]-A[1])*ex)/den;return[A[0]+d[0]*t,A[1]+d[1]*t]};
+    const f0=()=>{const M=pol(A,95,dB),K=pol(A,150,dD),N=inter(M,K,dC);return SV(210,135,ray(dB,'B')+ray(dC,'C')+ray(dD,'D')+Ln(M,K)+Pt(A,'A',-14,4)+Pt(M,'M',-14,-2)+Pt(N,'N',2,-8)+Pt(K,'K',-4,18))};
+    const f1=()=>{const M=pol(A,95,dB),K=pol(A,150,dD),N=pol(A,155,dC);return SV(210,135,ray(dB,'B')+ray(dC,'C')+ray(dD,'D')+Ln(M,K)+Pt(A,'A',-14,4)+Pt(M,'M',-14,-2)+Pt(N,'N',2,-8)+Pt(K,'K',-4,18))};
+    const f2=()=>{const M=pol(A,95,dB),K=[12,110.9];const N=pol(A,80,dC);return SV(210,135,ray(dB,'B')+ray(dC,'C')+ray(dD,'D')+Ln([5,111.3],A)+Ln(M,K)+Pt(A,'A',2,20)+Pt(M,'M',-14,-2)+Pt(N,'N',2,-8)+Pt(K,'K',-2,-8))};
+    const f3=()=>{const M=pol(A,95,dB),K=pol(A,150,dD),N=ext(M,K,0.25);return SV(210,135,ray(dB,'B')+ray(12,'C')+ray(dD,'D')+Ln(M,K)+Pt(A,'A',-14,4)+Pt(M,'M',-14,-2)+Pt(N,'N',4,-6)+Pt(K,'K',-4,18))};
+    return{cond,figs:[f0(),f1(),f2(),f3()]};
+  }
+}
+const ZILE=['luni','marți','miercuri','joi','vineri','sâmbătă','duminică'];
+function genES2(r){
+  const items=[];
+  // 1 desen
+  {const sc=figScenario(r);const ord=r.shuffle([0,1,2,3]);
+   items.push({text:'Alegeți desenul care corespunde situației: '+sc.cond,parts:[{label:'',prompt:'Desenul corect este:',type:'choice',fig:true,pts:4,opts:ord.map((i,j)=>({l:sc.figs[i],t:'Desenul '+(j+1)})),key:ord.indexOf(0),sol:'\\text{Desenul '+(ord.indexOf(0)+1)+'}'}]})}
+  // 2 reciproca
+  {const k=r.int(2,9),m=r.int(1,9),n=r.int(2,9);
+   const POOL=[
+    {pr:T`Dacă $a=0$, atunci raportul $\frac{${k}a+${m}}{a}$ nu are sens.`,rec:T`Dacă raportul $\frac{${k}a+${m}}{a}$ nu are sens, atunci $a=0$.`,con:T`Dacă $a\ne0$, atunci raportul $\frac{${k}a+${m}}{a}$ are sens.`,cp:T`Dacă raportul $\frac{${k}a+${m}}{a}$ are sens, atunci $a\ne0$.`,v:true},
+    {pr:'Dacă un număr natural se termină cu cifra 0, atunci el se divide cu 5.',rec:'Dacă un număr natural se divide cu 5, atunci el se termină cu cifra 0.',con:'Dacă un număr natural nu se termină cu cifra 0, atunci el nu se divide cu 5.',cp:'Dacă un număr natural nu se divide cu 5, atunci el nu se termină cu cifra 0.',v:false},
+    {pr:'Dacă două unghiuri sunt opuse la vârf, atunci ele sunt congruente.',rec:'Dacă două unghiuri sunt congruente, atunci ele sunt opuse la vârf.',con:'Dacă două unghiuri nu sunt opuse la vârf, atunci ele nu sunt congruente.',cp:'Dacă două unghiuri nu sunt congruente, atunci ele nu sunt opuse la vârf.',v:false},
+    {pr:T`Dacă $x=${n}$, atunci $x^{2}=${n*n}$.`,rec:T`Dacă $x^{2}=${n*n}$, atunci $x=${n}$.`,con:T`Dacă $x\ne${n}$, atunci $x^{2}\ne${n*n}$.`,cp:T`Dacă $x^{2}\ne${n*n}$, atunci $x\ne${n}$.`,v:false},
+    {pr:'Dacă două unghiuri adiacente sunt suplementare, atunci laturile lor necomune sunt semidrepte opuse.',rec:'Dacă laturile necomune a două unghiuri adiacente sunt semidrepte opuse, atunci unghiurile sunt suplementare.',con:'Dacă două unghiuri adiacente nu sunt suplementare, atunci laturile lor necomune nu sunt semidrepte opuse.',cp:'Dacă laturile necomune a două unghiuri adiacente nu sunt semidrepte opuse, atunci unghiurile nu sunt suplementare.',v:true},
+    {pr:'Dacă un număr natural se divide cu 6, atunci el se divide cu 2 și cu 3.',rec:'Dacă un număr natural se divide cu 2 și cu 3, atunci el se divide cu 6.',con:'Dacă un număr natural nu se divide cu 6, atunci el nu se divide cu 2 și cu 3.',cp:'Dacă un număr natural nu se divide cu 2 sau cu 3, atunci el nu se divide cu 6.',v:true},
+    {pr:'Dacă punctul M este mijlocul segmentului [AB], atunci [AM] ≡ [MB].',rec:'Dacă [AM] ≡ [MB], atunci punctul M este mijlocul segmentului [AB].',con:'Dacă punctul M nu este mijlocul segmentului [AB], atunci [AM] și [MB] nu sunt congruente.',cp:'Dacă [AM] și [MB] nu sunt congruente, atunci M nu este mijlocul segmentului [AB].',v:false}];
+   const e=r.pick(POOL);const o=[e.rec,e.con,e.cp];const ord=r.shuffle([0,1,2]);
+   items.push({text:`Se dă propoziția: «${e.pr}»`,parts:[
+    {label:'a)',prompt:'Alegeți reciproca propoziției:',type:'choice',pts:1,opts:ord.map(i=>({l:o[i],t:o[i]})),key:ord.indexOf(0),sol:'\\text{'+e.rec.replace(/\$/g,'')+'}',col:true},
+    {label:'b)',prompt:'Valoarea de adevăr a reciprocei:',type:'choice',pts:1,opts:[{l:'A (adevărată)',t:'A'},{l:'F (falsă)',t:'F'}],key:e.v?0:1,sol:e.v?'A':'F'}]})}
+  // 3 reducere la absurd
+  {const i=r.int(0,6),d1=ZILE[i],d2=ZILE[(i+1)%7];
+   const oa=[`Presupunem că mâine este ${d2}, dar astăzi nu este ${d1}.`,`Presupunem că mâine nu este ${d2}.`,`Presupunem că astăzi este ${d1}.`,`Presupunem că astăzi nu este ${d1} și mâine nu este ${d2}.`];
+   const ob=[`Dacă astăzi nu este ${d1}, atunci mâine nu este ${d2}, ceea ce contrazice ipoteza.`,`Dacă astăzi nu este ${d1}, atunci mâine este ${d2}, deci concluzia este adevărată.`,`Mâine nu poate fi ${d2}, deci propoziția este falsă.`];
+   const o1=r.shuffle([0,1,2,3]),o2=r.shuffle([0,1,2]);
+   items.push({text:`Demonstrați prin metoda reducerii la absurd propoziția: «Dacă mâine este ${d2}, atunci astăzi este ${d1}.»`,parts:[
+    {label:'a)',prompt:'Cu ce presupunere se începe demonstrația?',type:'choice',col:true,pts:2,opts:o1.map(i=>({l:oa[i],t:oa[i]})),key:o1.indexOf(0),sol:'\\text{'+oa[0]+'}'},
+    {label:'b)',prompt:'La ce se ajunge?',type:'choice',col:true,pts:1,opts:o2.map(i=>({l:ob[i],t:ob[i]})),key:o2.indexOf(0),sol:'\\text{'+ob[0]+'}'}]})}
+  // 4 suplement / complement
+  {const a=r.int(12,84);items.push({text:'Completați, astfel încât să obțineți propoziții adevărate:',parts:[
+    {label:'a)',prompt:T`Suplementul unui unghi cu măsura de $${a}^\circ$ este egal cu`,type:'num',pts:1,key:180-a,sol:(180-a)+'^\\circ',post:'°'},
+    {label:'b)',prompt:T`Complementul unui unghi cu măsura de $${a}^\circ$ este egal cu`,type:'num',pts:1,key:90-a,sol:(90-a)+'^\\circ',post:'°'}]})}
+  // 5 calcule cu grade
+  {const A1=[r.int(20,60),r.int(30,59),r.int(30,59)],A2=[r.int(20,60),r.int(30,59),r.int(30,59)];
+   const D=r.int(70,120),B1=[r.int(30,D-10),r.int(10,59),r.int(10,59)];const C1=[r.int(15,45),r.int(10,40),r.int(21,50)],k=r.int(2,4);
+   const dv=r.pick([2,4,5,6,8]);let E;do{E=r.int(20,99)}while(E%dv===0);
+   const S=(x)=>fromS(x);
+   items.push({text:'Calculați (răspunsul — în grade, minute, secunde):',parts:[
+    {label:'a)',prompt:`$${dmsTex(A1)}+${dmsTex(A2)}=$`,type:'dms',pts:2,key:S(toS(...A1)+toS(...A2)),sol:dmsTex(S(toS(...A1)+toS(...A2)))},
+    {label:'b)',prompt:`$${D}^\\circ-${dmsTex(B1)}=$`,type:'dms',pts:2,key:S(D*3600-toS(...B1)),sol:dmsTex(S(D*3600-toS(...B1)))},
+    {label:'c)',prompt:`$${dmsTex(C1)}\\cdot ${k}=$`,type:'dms',pts:2,key:S(toS(...C1)*k),sol:dmsTex(S(toS(...C1)*k))},
+    {label:'d)',prompt:`$${E}^\\circ:${dv}=$`,type:'dms',pts:2,key:S(E*3600/dv),sol:dmsTex(S(E*3600/dv))}]})}
+  // 6 bisectoare
+  {const a=2*r.int(25,75);const L3=r.pick(['DUL','PAR','KOM','XYZ','EFH']);const[v1,V,v2]=L3.split('');const G=r.pick(['G','F','T'].filter(c=>!L3.includes(c)));
+   const pt=['M','N','P','S','Q','K'].filter(c=>!L3.includes(c)&&c!==G).slice(0,3);const pts3=pt.join(', ');
+   const op=[`Punctele ${pts3} aparțin interiorului unghiului ${L3}.`,`Punctele ${pts3} aparțin laturii [${V}${v1}.`,`Punctele ${pts3} sunt situate pe drepte diferite.`,`Punctele ${pts3} aparțin exteriorului unghiului ${L3}.`];const ord=r.shuffle([0,1,2,3]);
+   items.push({text:T`Se construiește unghiul $${L3}$ cu măsura de $${a}^\circ$ și $[${V}${G}$ — bisectoarea lui. Pe semidreapta $[${V}${G}$ se plasează trei puncte coliniare $${pt.join(',\\,')}$ (diferite de $${V}$).`,parts:[
+    {label:'a)',prompt:T`$m(\angle ${v1}${V}${pt[1]})=$`,type:'num',pts:1,key:a/2,sol:(a/2)+'^\\circ',post:'°'},
+    {label:'b)',prompt:T`Măsura unghiului format de $[${V}${G}$ și semidreapta opusă semidreptei $[${V}${v2}$ este:`,type:'num',pts:1,key:180-a/2,sol:(180-a/2)+'^\\circ',post:'°'},
+    {label:'c)',prompt:'Alegeți afirmația adevărată:',type:'choice',col:true,pts:1,opts:ord.map(i=>({l:op[i],t:op[i]})),key:ord.indexOf(0),sol:'\\text{'+op[0]+'}'}]})}
+  // 7 trei drepte
+  {const al=[r.int(42,76),r.int(1,59),r.int(1,59)];const aS=toS(...al);const AOB=fromS(90*3600-aS);
+   const O=[150,112],deg=al[0]+al[1]/60,R=95;const dirs={F:150,A:60,B:deg-30,C:-30,D:240,E:deg+150};
+   let g=Ln(pol(O,R,dirs.A),pol(O,R,dirs.D))+Ln(pol(O,R,dirs.B),pol(O,R,dirs.E))+Ln(pol(O,R,dirs.F),pol(O,R,dirs.C));
+   for(const k in dirs){const p=pol(O,R-10,dirs[k]);g+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6"/>`;const q=pol(O,R+6,dirs[k]);g+=`<text x="${(q[0]-5).toFixed(1)}" y="${(q[1]+5).toFixed(1)}">${k}</text>`}
+   g+=rightMark(O,dirs.A,dirs.F)+arc(O,32,dirs.C,dirs.B)+arc(O,36,dirs.C,dirs.B);const lp=pol(O,55,(dirs.B+dirs.C)/2+4);
+   g+=`<text x="${(lp[0]-4).toFixed(1)}" y="${(lp[1]+4).toFixed(1)}" font-style="normal" font-size="14">${al[0]}°${al[1]}′${al[2]}″</text><circle cx="${O[0]}" cy="${O[1]}" r="2.8"/><text x="${O[0]-18}" y="${O[1]+20}">O</text>`;
+   items.push({text:T`Dreptele $AD$, $BE$ și $CF$ se intersectează în punctul $O$, $[OA\perp[OF$, iar $m(\angle BOC)=${dmsTex(al)}$ (vezi desenul). Calculați măsurile unghiurilor:`,fig:SV(300,225,g),parts:[
+    {label:'a)',prompt:T`$m(\angle AOB)=$`,type:'dms',pts:2,key:AOB,sol:dmsTex(AOB)},
+    {label:'b)',prompt:T`$m(\angle COD)=$`,type:'dms',pts:1,key:[90,0,0],sol:'90^\\circ'},
+    {label:'c)',prompt:T`$m(\angle DOE)=$`,type:'dms',pts:2,key:AOB,sol:dmsTex(AOB)},
+    {label:'d)',prompt:T`$m(\angle EOF)=$`,type:'dms',pts:1,key:al,sol:dmsTex(al)}]})}
+  // 8 unghiuri în jurul unui punct
+  {let rr,s;do{rr=[r.int(1,4),r.int(2,5),r.int(3,7),r.int(4,9)];s=rr.reduce((a,b)=>a+b)}while(360%s||new Set(rr).size<4);rr.sort((a,b)=>a-b);const k=360/s;
+   items.push({text:`Patru unghiuri formate în jurul unui punct au măsurile direct proporționale cu numerele ${rr.join(', ')}. Aflați măsurile lor.`,parts:[
+    {label:'a)',prompt:'Coeficientul de proporționalitate $k=$',type:'num',pts:2,key:k,sol:String(k)},
+    ...rr.map((x,i)=>({label:'bcde'[i]+')',prompt:`Unghiul proporțional cu ${x}:`,type:'num',pts:1,key:x*k,sol:x*k+'^\\circ',post:'°'}))]})}
+  // 9 bisectoarele a două unghiuri adiacente
+  {let x,txt,mic,mare;if(r.bool()){let d;do{x=r.int(40,85);d=r.int(10,50)}while((2*x-d)%2);mic=(2*x-d)/2;mare=mic+d;txt=`unul dintre ele este cu ${d}° mai mare decât celălalt`}
+   else{let k;do{x=r.int(40,85);k=r.int(2,5)}while((2*x)%(k+1));mic=2*x/(k+1);mare=mic*k;txt=`unul dintre ele este de ${k} ori mai mare decât celălalt`}
+   items.push({text:`Bisectoarele a două unghiuri adiacente formează un unghi de ${x}°. Aflați măsurile unghiurilor, dacă se știe că ${txt}.`,parts:[
+    {label:'a)',prompt:'Unghiul mai mic:',type:'num',pts:3,key:mic,sol:mic+'^\\circ',post:'°'},
+    {label:'b)',prompt:'Unghiul mai mare:',type:'num',pts:3,key:mare,sol:mare+'^\\circ',post:'°'}]})}
+  // 10 desen cu expresii
+  {const sup=r.bool();const tot=sup?180:90;let p,q,s,x;do{p=r.int(2,3);q=r.int(10,40);s=r.pick([-1,1])*r.int(5,25);x=(tot-q-s)/(p+1)}while(!Number.isInteger(x)||x+s<10||p*x+q<10);
+   const AOB=p*x+q,BOC=x+s;const e1=`${p}x + ${q}°`,e2=`x ${s<0?'−':'+'} ${Math.abs(s)}°`;let g;
+   if(sup){const O=[150,130];const bdir=BOC;g=Ln([20,130],[280,130])+Ln(O,pol(O,120,bdir))+arc(O,40,0,180)+arc(O,52,bdir,180)+Pt([30,130],'A',-5,22)+Pt([270,130],'C',-5,22)+Pt(O,'O',-5,22)+Pt(pol(O,115,bdir),'B',6,0)+
+     `<text x="40" y="60" font-size="17">${e1}</text><text x="205" y="110" font-size="17">${e2}</text>`;g=SV(300,160,g)}
+   else{const O=[120,150];g=Ln([20,150],[290,150])+Ln(O,[120,15])+Ln(O,pol(O,125,BOC))+rightMark(O,0,90,16)+arc(O,45,0,BOC)+arc(O,58,BOC,90)+Pt([120,22],'A',-18,6)+Pt([280,150],'C',-5,22)+Pt(O,'O',-5,22)+Pt(pol(O,118,BOC),'B',6,0)+
+     `<text x="150" y="50" font-size="17">${e1}</text><text x="205" y="138" font-size="17">${e2}</text>`;g=SV(300,180,g)}
+   items.push({text:'Examinați desenul și aflați măsurile unghiurilor AOB și BOC.',fig:g,parts:[
+    {label:'a)',prompt:'$x=$',type:'num',pts:2,key:x,sol:String(x)},
+    {label:'b)',prompt:T`$m(\angle AOB)=$`,type:'num',pts:2,key:AOB,sol:AOB+'^\\circ',post:'°'},
+    {label:'c)',prompt:T`$m(\angle BOC)=$`,type:'num',pts:2,key:BOC,sol:BOC+'^\\circ',post:'°'}]})}
+  // 11 segmente
+  {let txt,ans;if(r.bool()){const a=2*r.int(5,10),m=r.int(3,8),d=2*r.int(1,m-1);const BC=m+d/2,CD=m-d/2;ans=a/2+BC+CD/2;
+     txt=`Pe o dreaptă sunt date punctele A, B, C, D, în această ordine. Se știe că AB = ${a} cm, media aritmetică a lungimilor segmentelor [BC] și [CD] este egală cu ${m} cm, iar lungimea segmentului [BC] este cu ${d} cm mai mare decât lungimea segmentului [CD]. Aflați distanța dintre mijloacele segmentelor [AB] și [CD].`}
+   else{const s=r.int(4,7),d=2*r.int(1,s-1);const MN=s-d/2,NP=s+d/2,PQ=2*r.int(2,5);const L=MN+NP+PQ;ans=MN/2+NP+PQ/2;
+     txt=`Pe o dreaptă sunt date punctele M, N, P, Q, în această ordine. Se știe că MQ = ${L} cm, distanța dintre mijloacele segmentelor [MN] și [NP] este de ${s} cm, iar lungimea segmentului [MN] este cu ${d} cm mai mică decât lungimea segmentului [NP]. Aflați distanța dintre mijloacele segmentelor [MN] și [PQ].`}
+   items.push({text:txt,parts:[{label:'',prompt:'Răspuns:',type:'num',pts:4,key:ans,sol:dtex(ans)+'\\ \\text{cm}',post:'cm'}]})}
+  return items;
+}
+
+/* ---------- ES3: Calcul algebric (clasa a VII-a), 53 p ---------- */
+function genES3(r){
+  const items=[];
+  // 1 completare
+  {const A=r.int(2,7),B=r.int(1,6),C=r.int(2,7),D=r.int(3,9),E=r.int(2,9);
+   const blank=(n)=>T`\underline{\;(${n})\;}`;
+   items.push({text:'Completați spațiile libere:',parts:[
+    {label:'a)',prompt:T`$(${A}x+${blank(1)})^{2}=${A*A}x^{2}+${2*A*B}xy+${blank(2)}$`,type:'poly',mode:'any',pts:1,keyPoly:parsePoly(mono(B,'y')),key:mono(B,'y'),sol:ptex(mono(B,'y')),pre:'(1)'},
+    {label:'',prompt:'',type:'poly',mode:'any',pts:1,keyPoly:parsePoly(mono(B*B,'y^2')),key:mono(B*B,'y^2'),sol:ptex(mono(B*B,'y^2')),pre:'(2)'},
+    {label:'b)',prompt:T`$(${blank(1)}-a)^{2}=${C*C}b^{2}-${blank(2)}+a^{2}$`,type:'poly',mode:'any',pts:1,keyPoly:parsePoly(C+'b'),key:C+'b',sol:C+'b',pre:'(1)'},
+    {label:'',prompt:'',type:'poly',mode:'any',pts:1,keyPoly:parsePoly(2*C+'ab'),key:2*C+'ab',sol:2*C+'ab',pre:'(2)'},
+    {label:'c)',prompt:T`$${D*D}x^{2}-${blank(1)}=(${D}x-${E})(${D}x+${blank(2)})$`,type:'poly',mode:'any',pts:1,keyPoly:pconst(E*E),key:String(E*E),sol:String(E*E),pre:'(1)'},
+    {label:'',prompt:'',type:'poly',mode:'any',pts:1,keyPoly:pconst(E),key:String(E),sol:String(E),pre:'(2)'}]})}
+  // 2 A/F
+  {const st=[];
+   {const k=r.int(2,4),p=r.pick([2,3,5,7]);const tv=(k-1)**2*p;const tru=r.bool();const v=tru?tv:tv+r.pick([1,2,-1]);st.push([T`\left(\sqrt{${k*k*p}}-\sqrt{${p}}\right)^{2}=${v}`,tru])}
+   {const m=r.int(3,8),n=r.pick([2,3,5,6,7,10,11,13].filter(x=>x<m*m));const tru=r.bool();const v=tru?m*m-n:m*m+n;st.push([T`\left(${m}-\sqrt{${n}}\right)\left(\sqrt{${n}}+${m}\right)=${v}`,tru])}
+   {const a=r.pick([2,3,5,6,7]);const tru=r.bool();const v=tru?`${a*a+a}+${2*a}\\sqrt{${a}}`:`${a*a}+${2*a}\\sqrt{${a}}`;st.push([T`\left(${a}+\sqrt{${a}}\right)^{2}=${v}`,tru])}
+   items.push({text:'Stabiliți valoarea de adevăr a propozițiilor (A — adevărată, F — falsă):',parts:st.map((s,i)=>({label:'abc'[i]+')',prompt:'$'+s[0]+'$',type:'choice',pts:1,opts:[{l:'A',t:'A'},{l:'F',t:'F'}],key:s[1]?0:1,sol:s[1]?'A':'F'}))})}
+  // 3 calcule cu formule
+  {const a=r.int(3,9),b=r.int(3,9),c=r.int(3,9),d=r.int(1,4);const n1=10*a+1,n2=10*b-2,x=10*c-d,y=10*c+d;
+   items.push({text:'Calculați cu ajutorul formulelor de calcul prescurtat:',parts:[
+    {label:'a)',prompt:`$${n1}^{2}=$`,type:'num',pts:2,key:n1*n1,sol:String(n1*n1)},
+    {label:'b)',prompt:`$${n2}^{2}=$`,type:'num',pts:2,key:n2*n2,sol:String(n2*n2)},
+    {label:'c)',prompt:`$${x}\\cdot ${y}=$`,type:'num',pts:2,key:x*y,sol:String(x*y)}]})}
+  // 4 descompunere
+  {const fp=(keyStr,disp,pts,label)=>({label,prompt:'$'+ptex(disp)+'=$',type:'poly',mode:'factored',pts,keyPoly:parsePoly(disp),key:keyStr,sol:ptex(keyStr)});
+   let p,q;do{p=r.int(2,9);q=r.int(2,9)}while(gcd(p,q)>1);const s1=r.pick([1,-1]);const a1=joinTerms([mono(p,'x^2'),mono(s1*q,'x')]);const k1=`x(${joinTerms([mono(p,'x'),String(s1*q)])})`;
+   const c=r.pick([2,3,5]);let k1b,k2b;do{k1b=r.pick([-1,1])*r.int(1,4);k2b=r.pick([-1,1])*r.int(1,5)}while(false);
+   const inner=joinTerms(['x^2',mono(k1b,'ax'),mono(k2b,'a^2')]);const a2=joinTerms([mono(c,'ax^4'),mono(c*k1b,'a^2x^3'),mono(c*k2b,'a^3x^2')]);const k2=`${c}ax^2(${inner})`;
+   let u,v;do{u=r.int(2,7);v=r.int(1,9)}while(gcd(u,v)>1);const a3=joinTerms([mono(u*u,'x^2'),mono(2*u*v,'x'),String(v*v)]);const k3=`(${mono(u,'x')}+${v})^2`;
+   let w,z;do{w=r.int(2,9);z=r.int(2,9)}while(gcd(w,z)>1);const a4=joinTerms([mono(w*w,'b^4'),mono(-z*z,'x^2')]);const k4=`(${mono(w,'b^2')}-${mono(z,'x')})(${mono(w,'b^2')}+${mono(z,'x')})`;
+   const t=r.int(2,12);const a5=joinTerms(['x^2',mono(t,'x'),'-ax',mono(-t,'a')]);const k5=`(x+${t})(x-a)`;
+   items.push({text:'Descompuneți în factori:',parts:[fp(k1,a1,2,'a)'),fp(k2,a2,3,'b)'),fp(k3,a3,2,'c)'),fp(k4,a4,2,'d)'),fp(k5,a5,3,'e)')]})}
+  // 5 reducerea termenilor asemenea
+  {let p,q,s;do{p=r.int(2,9);q=r.int(2,9);s=r.int(5,15)}while(p+q-s===0);const e1=`${p}a+${q}a-${s}a`;
+   let m,n,o,t,w;do{m=r.int(2,7);n=r.int(2,9);o=r.int(2,9);t=r.int(2,12);w=r.int(2,12)}while(t===m*o||w===m*n);const e2=`${m}(${n}-${o}x)+${t}x-${w}`;
+   const f=r.int(2,7),g=r.int(2,3),h=r.int(2,6);const e3=`(${f}-${g}x)(${h}-x)`;
+   const ex=(e,pts,lab)=>{const kp=parsePoly(e);const ks=polyStr(kp,['x','a']);return{label:lab,prompt:'$'+ptex(e)+'=$',type:'poly',mode:'expanded',pts,keyPoly:kp,key:ks,sol:ptex(ks)}};
+   items.push({text:'Efectuați și reduceți termenii asemenea:',parts:[ex(e1,2,'a)'),ex(e2,2,'b)'),ex(e3,3,'c)')]})}
+  // 6 ecuație
+  {const tr=r.pick([[3,4,5],[4,3,5]]);let b,d,f,den;do{b=r.pick([-1,1])*r.int(1,5);d=r.pick([-1,1])*r.int(1,5);f=r.pick([-1,1])*r.int(1,6);den=2*(tr[0]*b+tr[1]*d-tr[2]*f)}while(den===0);
+   const X=new Fr(f*f-b*b-d*d,den);const sq=(a,c)=>`(${a}x${c<0?'-':'+'}${Math.abs(c)})^{2}`;
+   items.push({text:T`Rezolvați în $\mathbb{R}$ ecuația: $\;${sq(tr[0],b)}+${sq(tr[1],d)}=${sq(tr[2],f)}$`,parts:[
+    {label:'',prompt:'Soluția: $x=$',type:'frac',pts:5,keyFr:X,key:X.txt(),sol:X.tex()}]})}
+  // 7 dreptunghi cu radicali
+  {const p=r.pick([2,3,5]);let m,K,n,s;do{m=r.int(2,6);s=r.int(2,3);K=r.int(1,2)*s;n=r.int(1,5)}while(K*Math.sqrt(p)<=n+0.5||K%s);
+   const a=rsAdd(rs(1,p),{'1':m}),b=rsAdd(rs(K,p),{'1':-n});const Ar=rsMul(a,b),Pr=rsScale(rsAdd(a,b),2);const kk=K/s;
+   items.push({text:T`Calculați aria și perimetrul dreptunghiului cu laturile $a=\left(\sqrt{${p}}+${m}\right)$ cm și $b=\left(${kk===1?'':kk}\sqrt{${s*s*p}}-${n}\right)$ cm.`,parts:[
+    {label:'a)',prompt:'Aria $=$',type:'rad',simplest:true,pts:3,keyMap:Ar,key:rsTxt(Ar),sol:rsTex(Ar)+'\\ \\text{cm}^2',post:'cm²'},
+    {label:'b)',prompt:'Perimetrul $=$',type:'rad',simplest:true,pts:2,keyMap:Pr,key:rsTxt(Pr),sol:rsTex(Pr)+'\\ \\text{cm}',post:'cm'}]})}
+  // 8 forma cea mai simplă
+  {let p,q,s0,t;do{p=r.int(2,7);q=r.int(1,6);s0=r.int(1,6);t=r.int(1,5)}while(Object.keys(parsePoly(`a(a-${p})+(a+${q})(a+${s0})-(2a-${t})^2`)).length<3);const e=`a(a-${p})+(a+${q})(a+${s0})-(2a-${t})^2`;const kp=parsePoly(e);const ks=polyStr(kp,['a']);
+   items.push({text:'Aduceți la forma cea mai simplă expresia:',parts:[{label:'',prompt:'$'+ptex(e)+'=$',type:'poly',mode:'expanded',pts:5,keyPoly:kp,key:ks,sol:ptex(ks)}]})}
+  // 9 număr întreg
+  {let q;do{q=r.int(5,30)}while(Number.isInteger(Math.sqrt(q)));const p=Math.floor(Math.sqrt(q)),k=p+r.int(1,2),m=k*k+q;
+   items.push({text:T`Calculați valoarea numărului $\;a=\sqrt{\left(${p}-\sqrt{${q}}\right)^{2}}+\sqrt{${m}-${2*k}\sqrt{${q}}}\;$ și arătați că este un număr întreg.`,parts:[
+    {label:'',prompt:'$a=$',type:'num',pts:4,key:k-p,sol:String(k-p)}]})}
+  return items;
+}
+function polyStr(p,order){ // polinom -> text ordonat (grad descrescător)
+  const ks=Object.keys(p).sort((a,b)=>{const da=Object.values(keyVars(a)).reduce((s,x)=>s+x,0),db=Object.values(keyVars(b)).reduce((s,x)=>s+x,0);if(db!==da)return db-da;return a<b?-1:1});
+  return joinTerms(ks.map(k=>{const v=keyVars(k);const vs=Object.keys(v).sort((x,y)=>order.indexOf(x)-order.indexOf(y)).map(x=>v[x]===1?x:x+'^'+v[x]).join('');return mono(p[k],vs)}))||'0'}
+
+/* ---------- catalogul lucrărilor ---------- */
+const LUCRARI=[
+  {id:'ES1',titlu:'Evaluare sumativă nr. 1 „Numere reale”',clasa:'a VII-a',gen:genES1},
+  {id:'ES2',titlu:'Evaluare sumativă nr. 2 „Noțiuni geometrice fundamentale”',clasa:'a VII-a',gen:genES2},
+  {id:'ES3',titlu:'Evaluare sumativă nr. 3 „Calcul algebric”',clasa:'a VII-a',gen:genES3},
+];
+function buildTest(id,seed){const L=LUCRARI.find(x=>x.id===id);const items=L.gen(new Rng(seed));let pid=0;
+  items.forEach((it,i)=>{it.nr=i+1;it.max=0;it.parts.forEach(p=>{p.id='p'+(pid++);it.max+=p.pts;delete p.keyPoly_;})});
+  const max=items.reduce((s,it)=>s+it.max,0);
+  return{id,titlu:L.titlu,clasa:L.clasa,seed,max,items}}
+function gradeTest(test,ans){let tot=0;const sc={};test.items.forEach(it=>{let s=0;it.parts.forEach(p=>{const g=gradePart(p,ans[p.id]);sc[p.id]=g;s+=g.pts});sc['it'+it.nr]=s;tot+=s});return{tot,sc}}
+function snapshot(test){ // copie serializabilă (fără obiecte speciale)
+  return JSON.parse(JSON.stringify(test,(k,v)=>k==='keyFr'?{n:v.n,d:v.d}:v))}
+function revive(test){test.items.forEach(it=>it.parts.forEach(p=>{if(p.keyFr)p.keyFr=new Fr(p.keyFr.n,p.keyFr.d)}));return test}
+
+/* =====================================================================
+   3. INTERFAȚA
+   ===================================================================== */
+const $=(s)=>document.querySelector(s);const $$=(s)=>[...document.querySelectorAll(s)];
+const esc=(s)=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function math(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})}
+function texToHtml(t){try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}}
+function show(id){['scrStart','scrTest','scrResult','scrProf','scrView'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));$('#submitBar').classList.toggle('hidden',id!=='scrTest');$('#kbd').classList.add('hidden');window.scrollTo(0,0)}
+function normName(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
+function newSeed(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]}
+const LS={get(k,d=null){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+async function api(body){
+  if(!API_URL)throw new Error('local');
+  const res=await fetch(API_URL,{method:'POST',body:JSON.stringify(body)});
+  const j=await res.json();if(!j.ok)throw new Error(j.error||'Eroare server');return j}
+
+let STATE={test:null,ans:{},student:null,start:0,mode:'elev',attempt:1,timerId:null};
+let selTest=null,selTestProf=null;
+
+function renderTestCards(el,onSel,cur){el.innerHTML=LUCRARI.map(L=>`<div class="tcard${cur===L.id?' sel':''}" data-id="${L.id}"><b>${esc(L.titlu)}</b><span>Clasa ${esc(L.clasa)} · 45 min</span></div>`).join('');
+  el.querySelectorAll('.tcard').forEach(c=>c.onclick=()=>{el.querySelectorAll('.tcard').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');onSel(c.dataset.id)})}
+
+/* ---------- start ---------- */
+function initStart(){
+  renderTestCards($('#testList'),id=>selTest=id,selTest);
+  const st=LS.get('rst_student');if(st){$('#inNume').value=st.nume||'';$('#inPrenume').value=st.prenume||'';$('#inClasa').value=st.clasa||''}
+  const pr=LS.get('rst_progres');
+  if(pr&&pr.mode==='elev'){$('#resumeCard').classList.remove('hidden');$('#resumeInfo').textContent=`${pr.student.nume} ${pr.student.prenume} · ${pr.test.titlu} · încercarea ${pr.attempt}`}else $('#resumeCard').classList.add('hidden');
+  $('#pendingCard').classList.toggle('hidden',!LS.get('rst_pending'));
+}
+$('#btnStart').onclick=async()=>{
+  const nume=$('#inNume').value.trim(),prenume=$('#inPrenume').value.trim(),clasa=$('#inClasa').value.trim().toUpperCase();
+  const err=$('#startErr');err.textContent='';
+  if(nume.length<2||prenume.length<2){err.textContent='Scrie numele și prenumele.';return}
+  if(!clasa){err.textContent='Scrie clasa.';return}
+  if(!selTest){err.textContent='Alege lucrarea.';return}
+  const pr=LS.get('rst_progres');if(pr&&pr.mode==='elev'&&!confirm('Ai o lucrare începută. Dacă începi alta, cea veche se pierde. Continui?'))return;
+  const student={nume,prenume,clasa};LS.set('rst_student',student);
+  let attempt=1;$('#startBusy').classList.remove('hidden');$('#btnStart').disabled=true;
+  try{
+    if(API_URL){const j=await api({action:'status',nume,prenume,test:selTest});if(j.passed){err.textContent='Această restanță este deja lichidată. Dacă crezi că e o greșeală, anunță profesorul.';return}attempt=j.attempts+1}
+    else{const loc=LS.get('rst_local',[]).filter(x=>normName(x.nume+' '+x.prenume)===normName(nume+' '+prenume)&&x.test===selTest);if(loc.some(x=>x.nota>=NOTA_PROMOVARE)){err.textContent='Această restanță este deja lichidată.';return}attempt=loc.length+1}
+  }catch(e){err.textContent='Nu s-a putut verifica serverul. Verifică internetul și încearcă din nou.';return}
+  finally{$('#startBusy').classList.add('hidden');$('#btnStart').disabled=false}
+  startTest(buildTest(selTest,newSeed()),'elev',student,attempt);
+};
+$('#btnResume').onclick=()=>{const pr=LS.get('rst_progres');if(!pr)return;STATE={...STATE,test:revive(pr.test),ans:pr.ans||{},student:pr.student,start:pr.start,mode:'elev',attempt:pr.attempt};openTest()};
+$('#btnRetryPending').onclick=async()=>{const p=LS.get('rst_pending');if(!p)return;$('#pendingMsg').textContent='se trimite…';try{await api(p);LS.del('rst_pending');$('#pendingMsg').textContent='Trimis!';$('#pendingCard').classList.add('hidden')}catch(e){$('#pendingMsg').textContent='Tot nu merge. Încearcă mai târziu.'}};
+
+/* ---------- testul ---------- */
+function startTest(test,mode,student,attempt){STATE={...STATE,test,ans:{},student,start:Date.now(),mode,attempt};saveProg();openTest()}
+function saveProg(){if(STATE.mode==='elev')LS.set('rst_progres',{test:snapshot(STATE.test),ans:STATE.ans,student:STATE.student,start:STATE.start,attempt:STATE.attempt,mode:'elev'})}
+function partInput(p){
+  const a=STATE.ans[p.id];
+  if(p.type==='choice'){return`<div class="opts${p.col?' col':''}${p.fig?' figs':''}">`+p.opts.map((o,i)=>`<div class="opt${a===i?' on':''}" data-pid="${p.id}" data-i="${i}">${o.l}</div>`).join('')+'</div>'}
+  if(p.type==='set'){const s=new Set(a||[]);return`<div class="ansrow"><b>${esc(p.pre||'')}</b> <span>{</span><div class="chips" style="flex:1">`+p.opts.map((o,i)=>`<span class="chip${s.has(i)?' on':''}" data-pid="${p.id}" data-i="${i}">${o.l}</span>`).join('')+'</div><span>}</span></div>'}
+  if(p.type==='dms'){const v=a||['','',''];return`<div class="ansrow">${['°','′','″'].map((u,i)=>`<input class="a s" inputmode="numeric" data-pid="${p.id}" data-k="${i}" value="${esc(v[i])}"><b>${u}</b>`).join('')}</div>`}
+  const im=p.type==='num'?'decimal':'text';
+  return`<div class="ansrow">${p.pre?'<b>'+esc(p.pre)+'</b>':''}<input class="a" inputmode="${p.type==='num'?'decimal':'text'}" autocomplete="off" autocapitalize="off" spellcheck="false" data-pid="${p.id}" data-type="${p.type}" value="${esc(a||'')}">${p.post?'<span>'+esc(p.post)+'</span>':''}</div>`}
+function renderTestHTML(test){
+  return test.items.map(it=>`<div class="q" id="q${it.nr}"><div class="qh"><div style="display:flex"><span class="qn">${it.nr}</span><div class="qt">${it.text}</div></div><span class="qp">${it.max} p</span></div>
+    ${it.fig?'<div class="fig">'+it.fig+'</div>':''}
+    ${it.parts.map(p=>(p.head?`<div class="phead">${p.head}</div>`:'')+`<div class="part" data-part="${p.id}">${p.label?'<span class="plab">'+p.label+'</span>':''}${p.prompt?'<span>'+p.prompt+'</span>':''}${p.label||p.prompt?'<span class="pp">('+p.pts+' p)</span>':'<span class="pp">('+p.pts+' p)</span>'}${partInput(p)}<div class="tm-sol hidden"></div></div>`).join('')}</div>`).join('')}
+function openTest(){
+  const t=STATE.test;show('scrTest');
+  const tm=STATE.mode==='testare';
+  $('#testBanner').innerHTML=tm?`<div class="banner"><span>REGIM DE TESTARE — rezultatul nu se salvează · varianta ${t.seed.toString(16)}</span><span><button class="btn sm sec" id="tmNew">Variantă nouă</button> <button class="btn sm sec" id="tmFill">Completează corect</button> <button class="btn sm sec" id="tmSol">Arată soluțiile</button> <button class="btn sm sec" id="tmExit">Ieșire</button></span></div>`:'';
+  $('#thWho').textContent=tm?'Profesor (testare)':`${STATE.student.nume} ${STATE.student.prenume}, clasa ${STATE.student.clasa}`;
+  $('#thMeta').textContent=`${t.titlu} · ${t.max} p · încercarea ${STATE.attempt}${STATE.attempt>1?' (variantă nouă)':''}`;
+  const body=$('#testBody');body.innerHTML=renderTestHTML(t);math(body);bindInputs(body);updProg();
+  clearInterval(STATE.timerId);STATE.timerId=setInterval(()=>{const s=Math.floor((Date.now()-STATE.start)/1000);$('#thTimer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+(s>45*60?' (peste 45 min)':'')},1000);
+  if(tm){$('#tmNew').onclick=()=>startTest(buildTest(t.id,newSeed()),'testare',null,1);
+    $('#tmFill').onclick=()=>{t.items.forEach(it=>it.parts.forEach(p=>{STATE.ans[p.id]=p.type==='set'?p.key.slice():p.key}));openTest()};
+    $('#tmSol').onclick=()=>{$$('.tm-sol').forEach(d=>{const p=findPart(d.parentElement.dataset.part);d.innerHTML='<span class="corr">Răspuns: </span>'+solHtml(p);math(d);d.classList.toggle('hidden')})};
+    $('#tmExit').onclick=()=>{clearInterval(STATE.timerId);openProf('testare')}}
+}
+function findPart(id){for(const it of STATE.test.items)for(const p of it.parts)if(p.id===id)return p}
+function solHtml(p){if(p.type==='set')return'{'+p.key.map(i=>p.opts[i].l).join('; ')+'}';if(p.type==='choice')return p.fig?esc(p.opts[p.key].t):p.opts[p.key].l;return texToHtml(p.sol??String(p.key))}
+function bindInputs(root){
+  root.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const id=o.dataset.pid;STATE.ans[id]=+o.dataset.i;o.parentElement.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===o));saveProg();updProg()});
+  root.querySelectorAll('.chip').forEach(o=>o.onclick=()=>{const id=o.dataset.pid,i=+o.dataset.i;const s=new Set(STATE.ans[id]||[]);s.has(i)?s.delete(i):s.add(i);STATE.ans[id]=[...s].sort((a,b)=>a-b);o.classList.toggle('on');saveProg();updProg()});
+  root.querySelectorAll('input.a').forEach(inp=>{
+    inp.oninput=()=>{const id=inp.dataset.pid;if(inp.dataset.k!==undefined){const v=STATE.ans[id]||['','',''];v[+inp.dataset.k]=inp.value;STATE.ans[id]=v}else STATE.ans[id]=inp.value;saveProg();updProg()};
+    inp.onfocus=()=>showKbd(inp)});
+}
+function updProg(){const t=STATE.test;let n=0,f=0;t.items.forEach(it=>it.parts.forEach(p=>{n++;const a=STATE.ans[p.id];if(a!==undefined&&a!==''&&!(Array.isArray(a)&&(p.type==='dms'?a.every(x=>x===''):!a.length)))f++}));$('#progTxt').textContent=`Completat: ${f} din ${n}`}
+
+/* ---------- tastatura matematică ---------- */
+let kbdTarget=null;
+const KEYS={rad:['√','(',')','+','−','/',','],frac:['/','−',','],num:['−',','],poly:['x','y','a','b','²','³','⁴','(',')','+','−'],dms:[]};
+function showKbd(inp){kbdTarget=inp;const ks=KEYS[inp.dataset.type||'dms']||[];const k=$('#kbd');if(!ks.length){k.classList.add('hidden');return}
+  k.innerHTML=ks.map(x=>`<button type="button" data-k="${x}">${x}</button>`).join('')+'<button type="button" data-k="⌫">⌫</button><button type="button" data-k="ok">OK</button>';k.classList.remove('hidden');
+  k.querySelectorAll('button').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const t=kbdTarget;if(!t)return;const key=b.dataset.k;if(key==='ok'){k.classList.add('hidden');t.blur();return}
+    const s=t.selectionStart??t.value.length,e2=t.selectionEnd??s;let v=t.value;
+    if(key==='⌫'){if(s===e2&&s>0){t.value=v.slice(0,s-1)+v.slice(e2);t.setSelectionRange(s-1,s-1)}else{t.value=v.slice(0,s)+v.slice(e2);t.setSelectionRange(s,s)}}
+    else{const ins=key==='−'?'-':key;t.value=v.slice(0,s)+ins+v.slice(e2);t.setSelectionRange(s+ins.length,s+ins.length)}
+    t.dispatchEvent(new Event('input'));t.focus()}})}
+document.addEventListener('click',e=>{if(!e.target.closest('#kbd')&&!e.target.closest('input.a'))$('#kbd').classList.add('hidden')});
+
+/* ---------- trimiterea ---------- */
+$('#btnSubmit').onclick=async()=>{
+  const t=STATE.test;const txt=$('#progTxt').textContent;const m=txt.match(/(\d+) din (\d+)/);
+  if(m&&+m[1]<+m[2]&&!confirm(`Ai completat ${m[1]} din ${m[2]} răspunsuri. Trimiți lucrarea?`))return;
+  if(m&&+m[1]===+m[2]&&!confirm('Trimiți lucrarea? După trimitere nu mai poți modifica răspunsurile.'))return;
+  clearInterval(STATE.timerId);
+  const{tot,sc}=gradeTest(t,STATE.ans);const nota=notaDin(tot,t.max);const passed=nota>=NOTA_PROMOVARE;const dur=Math.round((Date.now()-STATE.start)/60000);
+  show('scrResult');
+  $('#rsTitle').textContent=t.titlu;$('#rsScore').textContent=`${tot} / ${t.max} puncte`;$('#rsNota').innerHTML=`Nota: <span class="${passed?'res-ok':'res-bad'}">${nota}</span>`;
+  $('#rsMsg').innerHTML=STATE.mode==='testare'?'<div class="note">Regim de testare — rezultatul nu a fost salvat.</div>':
+    passed?'<div class="note" style="background:#e8f6ee;border-color:#b5e0c6"><b>Felicitări! Restanța este lichidată.</b></div>':
+    `<div class="note red"><b>Restanța nu este încă lichidată</b> (este nevoie de cel puțin nota ${NOTA_PROMOVARE}). Repetă materia și încearcă din nou — vei primi o <b>variantă nouă</b>.</div>`;
+  $('#rsItems').innerHTML='<table class="tb"><tr><th>Item</th><th class="c">Punctaj</th></tr>'+t.items.map(it=>`<tr><td>Itemul ${it.nr}</td><td class="c">${sc['it'+it.nr]} / ${it.max}</td></tr>`).join('')+`<tr><th>Total</th><th class="c">${tot} / ${t.max}</th></tr></table>`;
+  if(STATE.mode==='testare'){$('#rsSend').innerHTML=`<button class="btn sec" onclick="openProf('testare')">Înapoi la regimul de testare</button> <button class="btn" id="tmView">Vezi lucrarea corectată</button>`;
+    $('#tmView').onclick=()=>openView({nume:'Profesor',prenume:'(testare)',clasa:'—',data:new Date().toISOString(),attempt:1,punctaj:tot,maxim:t.max,nota,durata:dur,detalii:{test:snapshot(t),answers:STATE.ans,scores:sc}},'testare');return}
+  LS.del('rst_progres');
+  const s=STATE.student;
+  const rec={action:'submit',nume:s.nume,prenume:s.prenume,clasa:s.clasa,test:t.id,titlu:t.titlu,punctaj:tot,maxim:t.max,procent:Math.round(tot/t.max*100),nota,statut:passed?'Lichidat':'Nelichidat',durata:dur,varianta:t.seed.toString(16),
+    detalii:JSON.stringify({v:VERSIUNE,test:snapshot(t),answers:STATE.ans,scores:sc,start:STATE.start,end:Date.now()})};
+  if(!API_URL){const loc=LS.get('rst_local',[]);loc.push({...rec,id:'L'+Date.now(),data:new Date().toISOString(),attempt:STATE.attempt});LS.set('rst_local',loc);$('#rsSend').innerHTML='<span style="color:var(--muted)">Salvat local (serverul nu este configurat).</span>';return}
+  $('#rsSend').innerHTML='<span class="spin"></span> Se trimite rezultatul profesorului…';
+  try{await api(rec);$('#rsSend').innerHTML='<b style="color:var(--ok)">Rezultatul a fost trimis profesorului.</b>'}
+  catch(e){LS.set('rst_pending',rec);$('#rsSend').innerHTML='<b style="color:var(--bad)">Rezultatul nu a putut fi trimis (internet).</b> El s-a păstrat pe acest dispozitiv — apasă „Trimite din nou” pe pagina principală.'}
+};
+$('#btnHome').onclick=()=>{initStart();show('scrStart')};
+
+/* =====================================================================
+   4. REGIM PROFESOR
+   ===================================================================== */
+let PW=sessionStorage.getItem('rst_pw')||'';let ROWS=[];let CUR_TAB='rez';
+$('#btnProf').onclick=()=>openProf();
+$('#btnProfBack').onclick=()=>{initStart();show('scrStart')};
+function openProf(tab){show('scrProf');if(tab)CUR_TAB=tab;
+  $('#profLoginInfo').textContent=API_URL?'Introdu parola pentru a vedea rezultatele.':'Serverul nu este configurat încă (mod local). Introdu PIN-ul local.';
+  if(PW){$('#profLogin').classList.add('hidden');$('#profPanel').classList.remove('hidden');setTab(CUR_TAB);if(!ROWS.length||tab!=='testare')loadRows()}else{$('#profLogin').classList.remove('hidden');$('#profPanel').classList.add('hidden')}}
+$('#btnLogin').onclick=async()=>{const pw=$('#inPw').value;$('#loginErr').textContent='';
+  if(!API_URL){if(pw===PIN_LOCAL){PW=pw;sessionStorage.setItem('rst_pw',pw);openProf()}else $('#loginErr').textContent='PIN greșit.';return}
+  try{await api({action:'login',pw});PW=pw;sessionStorage.setItem('rst_pw',pw);openProf()}catch(e){$('#loginErr').textContent=e.message==='local'?'':'Parolă greșită sau server indisponibil.'}};
+$('#inPw').onkeydown=e=>{if(e.key==='Enter')$('#btnLogin').click()};
+$('#btnLogout').onclick=()=>{PW='';sessionStorage.removeItem('rst_pw');ROWS=[];$('#inPw').value='';openProf()};
+$('#btnReload').onclick=()=>loadRows();
+$$('.tabs .btn').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function setTab(t){CUR_TAB=t;$$('.tabs .btn').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#tabRez').classList.toggle('hidden',t!=='rez');$('#tabTestare').classList.toggle('hidden',t!=='testare');
+  if(t==='testare')renderTestCards($('#testListProf'),id=>startTest(buildTest(id,newSeed()),'testare',null,1),null)}
+async function loadRows(){$('#rezMsg').innerHTML='<span class="spin"></span> se încarcă…';
+  try{if(API_URL){const j=await api({action:'list',pw:PW});ROWS=j.rows}else{ROWS=LS.get('rst_local',[]).map(x=>({...x}))}$('#rezMsg').textContent='';fillFilters();renderRows()}
+  catch(e){$('#rezMsg').innerHTML='<span class="err">Nu s-au putut încărca rezultatele: '+esc(e.message)+'</span>';if(/parol/i.test(e.message)){PW='';sessionStorage.removeItem('rst_pw');openProf()}}}
+function fillFilters(){const tSel=$('#fTest'),cSel=$('#fClasa');const tv=tSel.value,cv=cSel.value;
+  tSel.innerHTML='<option value="">Toate lucrările</option>'+LUCRARI.map(l=>`<option value="${l.id}">${esc(l.titlu)}</option>`).join('');
+  const cls=[...new Set(ROWS.map(r=>String(r.clasa)))].sort();cSel.innerHTML='<option value="">Toate clasele</option>'+cls.map(c=>`<option>${esc(c)}</option>`).join('');tSel.value=tv;cSel.value=cv}
+['#fTest','#fClasa','#fStatut','#fUlt'].forEach(s=>$(s).onchange=renderRows);$('#fCaut').oninput=renderRows;
+function renderRows(){
+  const ft=$('#fTest').value,fc=$('#fClasa').value,fs=$('#fStatut').value,fu=$('#fUlt').value==='1',q=normName($('#fCaut').value);
+  let rows=ROWS.slice().sort((a,b)=>new Date(b.data)-new Date(a.data));
+  // statistici pe lucrări (ultima încercare a fiecărui elev)
+  const last={};ROWS.slice().sort((a,b)=>new Date(a.data)-new Date(b.data)).forEach(r=>{last[r.test+'|'+normName(r.nume+' '+r.prenume)]=r});
+  const lastIds=new Set(Object.values(last).map(r=>r.id));
+  $('#stats').innerHTML=LUCRARI.map(L=>{const ls=Object.values(last).filter(r=>r.test===L.id);const ok=ls.filter(r=>r.statut==='Lichidat').length;return`<div class="stat"><b>${esc(L.titlu.replace('Evaluare sumativă','ES'))}</b>${ls.length} elevi · <span style="color:var(--ok)">${ok} lichidat</span> · <span style="color:var(--bad)">${ls.length-ok} nelichidat</span></div>`}).join('');
+  rows=rows.filter(r=>(!ft||r.test===ft)&&(!fc||String(r.clasa)===fc)&&(!fs||r.statut===fs)&&(!fu||lastIds.has(r.id))&&(!q||normName(r.nume+' '+r.prenume).includes(q)));
+  const fd=(d)=>{const x=new Date(d);return isNaN(x)?esc(d):x.toLocaleDateString('ro-RO')+' '+x.toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'})};
+  $('#tblRez').innerHTML='<tr><th class="c">Nr.</th><th>Numele, prenumele</th><th class="c">Clasa</th><th>Lucrarea</th><th class="c">Încercarea</th><th>Data</th><th class="c">Punctaj</th><th class="c">Nota</th><th class="c">Statut</th><th class="c">Acțiuni</th></tr>'+
+   (rows.length?rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.nume)} ${esc(r.prenume)}</td><td class="c">${esc(r.clasa)}</td><td>${esc(r.test)}</td><td class="c">${esc(r.attempt)}</td><td>${fd(r.data)}</td><td class="c">${esc(r.punctaj)}/${esc(r.maxim)}</td><td class="c"><b>${esc(r.nota)}</b></td><td class="c"><span class="tag ${r.statut==='Lichidat'?'ok':'bad'}">${esc(r.statut)}</span></td>
+     <td class="c" style="white-space:nowrap"><button class="btn sm" data-v="${esc(r.id)}">Vezi</button> <button class="btn sm acc" data-p="${esc(r.id)}">PDF</button> <button class="btn sm sec" data-d="${esc(r.id)}" title="Șterge">✕</button></td></tr>`).join(''):'<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px">Nu sunt rezultate.</td></tr>');
+  $$('#tblRez [data-v]').forEach(b=>b.onclick=()=>viewRow(b.dataset.v,false));
+  $$('#tblRez [data-p]').forEach(b=>b.onclick=()=>viewRow(b.dataset.p,true));
+  $$('#tblRez [data-d]').forEach(b=>b.onclick=()=>delRow(b.dataset.d));
+}
+async function getRow(id){const r=ROWS.find(x=>x.id===id);if(!API_URL){return{...r,detalii:JSON.parse(r.detalii)}}
+  const j=await api({action:'get',pw:PW,id});return{...j.row,detalii:JSON.parse(j.row.detalii)}}
+async function viewRow(id,pdf){$('#rezMsg').innerHTML='<span class="spin"></span> se deschide lucrarea…';try{const rec=await getRow(id);$('#rezMsg').textContent='';openView(rec,'rez');if(pdf)setTimeout(downloadPdf,400)}catch(e){$('#rezMsg').innerHTML='<span class="err">'+esc(e.message)+'</span>'}}
+async function delRow(id){const r=ROWS.find(x=>x.id===id);if(!confirm(`Ștergi definitiv rezultatul elevului ${r.nume} ${r.prenume} (${r.test}, încercarea ${r.attempt})?`))return;
+  try{if(API_URL)await api({action:'delete',pw:PW,id});else LS.set('rst_local',LS.get('rst_local',[]).filter(x=>x.id!==id));ROWS=ROWS.filter(x=>x.id!==id);renderRows()}catch(e){alert('Nu s-a putut șterge: '+e.message)}}
+
+/* ---------- lucrarea elevului (vizualizare + PDF) ---------- */
+let VIEW=null;
+$('#btnViewBack').onclick=()=>openProf(VIEW&&VIEW.from==='testare'?'testare':'rez');
+$('#chkCorr').onchange=()=>renderPaper();
+function openView(rec,from){VIEW={rec,from};show('scrView');renderPaper()}
+function ansText(p,a){if(a===undefined||a===null||a===''||(Array.isArray(a)&&p.type!=='set'&&a.every(x=>x==='')))return'';
+  if(p.type==='set')return'{ '+(a||[]).map(i=>p.opts[i].t).join('; ')+' }';
+  if(p.type==='dms')return`${a[0]||0}° ${a[1]||0}′ ${a[2]||0}″`;
+  if(p.type==='choice')return p.opts[a]?p.opts[a].t:'';return String(a)}
+function renderPaper(){
+  const rec=VIEW.rec,d=rec.detalii,t=revive(d.test),A=d.answers||{},S=d.scores||gradeTest(t,A).sc,showC=$('#chkCorr').checked;
+  const dt=new Date(rec.data);const ds=isNaN(dt)?'':dt.toLocaleDateString('ro-RO');
+  const mark=(g)=>g.ok===true?'<span class="mk">✓</span>':g.ok==='partial'?'<span class="mk">±</span>':'<span class="mk">✗</span>';
+  let h=`<div class="paper" id="paper"><div class="sch">${esc(SCOALA)} · Matematica, clasa ${esc(t.clasa)}</div><h2>${esc(t.titlu)}</h2><div class="sch">Lichidarea restanței · încercarea ${esc(rec.attempt)} · varianta ${esc(Number(t.seed).toString(16))}</div>
+   <div class="hdr"><div>Numele, prenumele: <span class="hand">${esc(rec.nume)} ${esc(rec.prenume)}</span></div><div>Clasa: <span class="hand">${esc(rec.clasa)}</span></div>
+   <div>Data: <span class="hand">${ds}</span></div><div>Timp de lucru: <span class="hand">${esc(rec.durata)} min</span></div>
+   <div>Punctaj acumulat: <span class="redh">${esc(rec.punctaj)}</span> din ${esc(rec.maxim)} p.</div><div>Nota: <span class="redh notabox">${esc(rec.nota)}</span></div></div>
+   <table class="it"><tr><th style="width:38px">Nr.</th><th>Item</th><th class="sc">Scor</th></tr>`;
+  t.items.forEach(it=>{
+    h+=`<tr class="avoid"><td style="text-align:center"><b>${it.nr}.</b></td><td>${it.text}${it.fig?'<div class="fig">'+it.fig+'</div>':''}`;
+    it.parts.forEach(p=>{const a=A[p.id],g=S[p.id]||gradePart(p,a);
+      h+=(p.head?`<div style="margin-top:6px">${p.head}</div>`:'')+`<div class="pa">${p.label?'<b>'+p.label+'</b> ':''}${p.prompt||''} `;
+      if(p.type==='choice'){h+=`<div class="popts${p.fig?' figs':''}">`+p.opts.map((o,i)=>{const cls=a===i?'circ':(showC&&!g.ok&&i===p.key?'circ red':'');return`<span class="${cls}">${p.fig?o.l:o.l}</span>`}).join('')+'</div>';
+        h+=(a===undefined?'<span class="hand">—</span>':'')+mark(g)}
+      else{const tx=ansText(p,a);h+=`${p.pre&&p.type!=='set'?' <b>'+esc(p.pre)+'</b> ':''}<span class="wr hand">${tx?esc(tx):'&nbsp;'}</span>${p.post&&tx?' '+esc(p.post):''}${mark(g)}`;
+        if(showC&&g.ok!==true)h+=`<span class="corr">corect: ${p.type==='set'?esc('{ '+p.key.map(i=>p.opts[i].t).join('; ')+' }'):texToHtml(p.sol??String(p.key))}</span>`}
+      h+=` <span class="redh" style="font-size:1.1em">${g.pts}/${p.pts}</span></div>`});
+    h+=`</td><td class="sc"><span class="redh">${S['it'+it.nr]??''}</span><div style="font-size:12px;color:#555">din ${it.max}</div></td></tr>`});
+  const sr=scaleRows(t.max);
+  h+=`<tr><td></td><td style="text-align:right"><b>Total</b></td><td class="sc"><span class="redh">${esc(rec.punctaj)}</span></td></tr></table>
+   <table class="scale avoid"><tr><th colspan="11">Schema de convertire a punctelor în note pentru ${t.max} puncte</th></tr><tr><th>Nota</th>${sr.th.map(x=>'<td>'+x[0]+'</td>').join('')}</tr>
+   <tr><th>Punctaj în %</th>${sr.th.map(x=>'<td>'+x[1]+'–'+x[2]+'%</td>').join('')}</tr><tr><th>Punctaj</th>${sr.pts.map(x=>'<td>'+x+'</td>').join('')}</tr></table>
+   <div style="text-align:right;margin-top:12px;font-size:14px">Profesor: Sergiu Godovaniuc</div></div>`;
+  const vb=$('#viewBody');vb.innerHTML=h;math(vb)}
+$('#btnPdf').onclick=()=>downloadPdf();
+async function downloadPdf(){const el=$('#paper');if(!el)return;const r=VIEW.rec;
+  if(!window.html2pdf){window.print();return}
+  const b=$('#btnPdf');b.disabled=true;b.textContent='Se generează…';
+  try{await document.fonts.ready;
+    const fn=`${r.nume}_${r.prenume}_${(VIEW.rec.detalii.test.id)}_incercarea${r.attempt}.pdf`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w.\-]+/g,'_');
+    document.body.classList.add('pdfmode');
+    await html2pdf().set({margin:[8,8,10,8],filename:fn,image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.avoid','.pa']}}).from(el).save()}
+  catch(e){alert('PDF nu s-a putut genera; se deschide tipărirea (alege „Salvează ca PDF”).');window.print()}
+  finally{document.body.classList.remove('pdfmode');b.disabled=false;b.textContent='Descarcă PDF'}}
+
+/* ---------- pornire ---------- */
+window.addEventListener('DOMContentLoaded',()=>{initStart();if(!API_URL)console.warn('API_URL nu este setat — aplicația lucrează în mod local.')});
+</script>
+</body>
+</html>

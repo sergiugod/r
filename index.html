@@ -747,6 +747,11 @@ function normName(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u03
 function newSeed(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]}
 const LS={get(k,d=null){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
+function explainErr(e){const m=String(e&&e.message||e);
+  if(/parol/i.test(m))return'Serverul a răspuns: parolă greșită. Verifică rândul PAROLA_PROFESOR din Code.gs și, după ce o schimbi, fă Implementează → Gestionează implementările → creion → Versiune nouă → Implementează.';
+  if(/failed to fetch|networkerror|load failed|cors/i.test(m))return'Serverul nu poate fi contactat ('+m+'). Verifică la implementare: Aplicație web, Execută ca: Eu, Cine are acces: Oricine.';
+  if(/json|unexpected token|<!doctype/i.test(m))return'Serverul a trimis o pagină de eroare, nu un răspuns valid ('+m+'). Scriptul nu rulează ca aplicație web sau are o eroare.';
+  return'Eroare de la server: '+m}
 async function api(body){
   if(!API_URL)throw new Error('local');
   const res=await fetch(API_URL,{method:'POST',body:JSON.stringify(body)});
@@ -872,7 +877,8 @@ function openProf(tab){show('scrProf');if(tab)CUR_TAB=tab;
   if(PW){$('#profLogin').classList.add('hidden');$('#profPanel').classList.remove('hidden');setTab(CUR_TAB);if(!ROWS.length||tab!=='testare')loadRows()}else{$('#profLogin').classList.remove('hidden');$('#profPanel').classList.add('hidden')}}
 $('#btnLogin').onclick=async()=>{const pw=$('#inPw').value;$('#loginErr').textContent='';
   if(!API_URL){if(pw===PIN_LOCAL){PW=pw;sessionStorage.setItem('rst_pw',pw);openProf()}else $('#loginErr').textContent='PIN greșit.';return}
-  try{await api({action:'login',pw});PW=pw;sessionStorage.setItem('rst_pw',pw);openProf()}catch(e){$('#loginErr').textContent=e.message==='local'?'':'Parolă greșită sau server indisponibil.'}};
+  $('#loginErr').innerHTML='<span class="spin"></span> se verifică…';
+  try{await api({action:'login',pw});PW=pw;sessionStorage.setItem('rst_pw',pw);$('#loginErr').textContent='';openProf()}catch(e){$('#loginErr').textContent=explainErr(e)}};
 $('#inPw').onkeydown=e=>{if(e.key==='Enter')$('#btnLogin').click()};
 $('#btnLogout').onclick=()=>{PW='';sessionStorage.removeItem('rst_pw');ROWS=[];$('#inPw').value='';openProf()};
 $('#btnReload').onclick=()=>loadRows();
@@ -881,7 +887,7 @@ function setTab(t){CUR_TAB=t;$$('.tabs .btn').forEach(b=>b.classList.toggle('on'
   if(t==='testare')renderTestCards($('#testListProf'),id=>startTest(buildTest(id,newSeed()),'testare',null,1),null)}
 async function loadRows(){$('#rezMsg').innerHTML='<span class="spin"></span> se încarcă…';
   try{if(API_URL){const j=await api({action:'list',pw:PW});ROWS=j.rows}else{ROWS=LS.get('rst_local',[]).map(x=>({...x}))}$('#rezMsg').textContent='';fillFilters();renderRows()}
-  catch(e){$('#rezMsg').innerHTML='<span class="err">Nu s-au putut încărca rezultatele: '+esc(e.message)+'</span>';if(/parol/i.test(e.message)){PW='';sessionStorage.removeItem('rst_pw');openProf()}}}
+  catch(e){$('#rezMsg').innerHTML='<span class="err">Nu s-au putut încărca rezultatele. '+esc(explainErr(e))+'</span>';if(/parol/i.test(e.message)){PW='';sessionStorage.removeItem('rst_pw');openProf()}}}
 function fillFilters(){const tSel=$('#fTest'),cSel=$('#fClasa');const tv=tSel.value,cv=cSel.value;
   tSel.innerHTML='<option value="">Toate lucrările</option>'+LUCRARI.map(l=>`<option value="${l.id}">${esc(l.titlu)}</option>`).join('');
   const cls=[...new Set(ROWS.map(r=>String(r.clasa)))].sort();cSel.innerHTML='<option value="">Toate clasele</option>'+cls.map(c=>`<option>${esc(c)}</option>`).join('');tSel.value=tv;cSel.value=cv}

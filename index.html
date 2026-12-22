@@ -142,6 +142,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
  #kbd button{min-width:36px;padding:6px 7px;font-size:16px}
  .paper{padding:12px 8px;font-size:14px}.paper .hdr{grid-template-columns:1fr}.paper .popts svg{width:110px}.paper .fig svg{max-width:100%}
  .paper .sc{width:44px}.scale{font-size:10px}.toolbar .btn{padding:8px 12px}}
+#guard{position:fixed;inset:0;z-index:100;background:rgba(120,12,12,.93);display:flex;align-items:center;justify-content:center;padding:16px}
+#guard .gb{background:#fff;border-radius:16px;max-width:460px;width:100%;padding:24px 22px;text-align:center;border-top:8px solid var(--bad)}
+#guard h2{margin:0 0 8px;color:var(--bad);font-size:24px}#guard p{margin:8px 0}#guard .btn{margin-top:10px;width:100%}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:110;background:var(--bad);color:#fff;font-weight:700;padding:10px 16px;border-radius:10px;max-width:92vw;text-align:center}
+#testBody{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#testBody input{-webkit-user-select:text;user-select:text}
+.iesiri{font-size:13px;font-weight:700;color:var(--bad)}
 @media print{header.top,.toolbar,footer,.submitbar,#kbd{display:none!important}main{padding:0}.paper{border:0}}
 </style>
 </head>
@@ -182,6 +188,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
   <div class="note blue">
     <b>Cum se lucrează:</b> scrie răspunsurile în casete (pentru radical folosește butonul <b>√</b> de pe tastatura care apare jos, pentru putere — <b>²</b> sau <b>^</b>, pentru fracție — <b>/</b>, ex.: <i>-7/27</i>). Lucrarea se salvează automat pe dispozitiv. Dacă nu obții cel puțin nota 5, la următoarea încercare vei primi o <b>variantă nouă</b>.
   </div>
+  <div class="note red" style="margin-top:12px"><b>Atenție:</b> în timpul testului nu ieși de pe pagină (alt tab, altă aplicație, ecran blocat). La fiecare ieșire primești o avertizare, iar profesorul vede de câte ori și cât timp ai lipsit. Textul testului nu poate fi copiat.</div>
 </section>
 
 <!-- ===== ECRAN TEST ===== -->
@@ -189,7 +196,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
   <div id="testBanner"></div>
   <div class="testhead">
     <div><div class="who" id="thWho"></div><div class="meta" id="thMeta"></div></div>
-    <div class="timer" id="thTimer">00:00</div>
+    <div style="text-align:right"><div class="timer" id="thTimer">00:00</div><div class="iesiri" id="thIes"></div></div>
   </div>
   <div id="testBody"></div>
 </section>
@@ -256,6 +263,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 </section>
 </main>
 <div id="kbd" class="hidden"></div>
+<div id="guard" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="gTitle"><div class="gb"><h2 id="gTitle">Atenție! Ai părăsit testul</h2><p id="gMsg"></p><p id="gCnt" style="font-weight:800"></p><p style="font-size:14px;color:var(--muted)">Lucrarea se rezolvă individual, fără surse de copiere. Fiecare ieșire se înregistrează și profesorul o vede lângă nota ta.</p><button class="btn red" id="gOk">Am înțeles, continui testul</button></div></div>
+<div id="toast" class="hidden" role="status"></div>
 <div class="submitbar hidden" id="submitBar"><span class="prog" id="progTxt"></span><button class="btn acc" id="btnSubmit">Trimite lucrarea</button></div>
 <footer>Profesor: Sergiu Godovaniuc · LT „Dante Alighieri”</footer>
 
@@ -742,7 +751,7 @@ const esc=(s)=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'
 function math(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})}
 function texToHtml(t){try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}}
 function parkKbd(){const k=$('#kbd');if(k){k.classList.add('hidden');document.body.appendChild(k)}}
-function show(id){parkKbd();['scrStart','scrTest','scrResult','scrProf','scrView'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));$('#submitBar').classList.toggle('hidden',id!=='scrTest');$('#kbd').classList.add('hidden');window.scrollTo(0,0)}
+function show(id){parkKbd();$('#btnProf').classList.remove('hidden');$('#guard').classList.add('hidden');['scrStart','scrTest','scrResult','scrProf','scrView'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));$('#submitBar').classList.toggle('hidden',id!=='scrTest');$('#kbd').classList.add('hidden');window.scrollTo(0,0)}
 function normName(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
 function newSeed(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]}
 const LS={get(k,d=null){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -786,13 +795,15 @@ $('#btnStart').onclick=async()=>{
   }catch(e){err.textContent='Nu s-a putut verifica serverul. Verifică internetul și încearcă din nou.';return}
   finally{$('#startBusy').classList.add('hidden');$('#btnStart').disabled=false}
   startTest(buildTest(selTest,newSeed()),'elev',student,attempt);
+  // aceeași lucrare abandonată și reluată: ieșirile de până acum se păstrează
+  if(pr&&pr.mode==='elev'&&pr.test.id===selTest&&normName(pr.student.nume+' '+pr.student.prenume)===normName(nume+' '+prenume)){STATE.iesiri=pr.iesiri||[];if(pr.out)STATE.iesiri.push({min:0,s:Math.max(1,Math.round((Date.now()-pr.out.t)/1000))});saveProg();guardCount()}
 };
-$('#btnResume').onclick=()=>{const pr=LS.get('rst_progres');if(!pr)return;STATE={...STATE,test:revive(pr.test),ans:pr.ans||{},student:pr.student,start:pr.start,mode:'elev',attempt:pr.attempt};openTest()};
+$('#btnResume').onclick=()=>{const pr=LS.get('rst_progres');if(!pr)return;STATE={...STATE,test:revive(pr.test),ans:pr.ans||{},student:pr.student,start:pr.start,mode:'elev',attempt:pr.attempt,iesiri:pr.iesiri||[],out:pr.out||null};openTest();guardBack()};
 $('#btnRetryPending').onclick=async()=>{const p=LS.get('rst_pending');if(!p)return;$('#pendingMsg').textContent='se trimite…';try{await api(p);LS.del('rst_pending');$('#pendingMsg').textContent='Trimis!';$('#pendingCard').classList.add('hidden')}catch(e){$('#pendingMsg').textContent='Tot nu merge. Încearcă mai târziu.'}};
 
 /* ---------- testul ---------- */
-function startTest(test,mode,student,attempt){STATE={...STATE,test,ans:{},student,start:Date.now(),mode,attempt};saveProg();openTest()}
-function saveProg(){if(STATE.mode==='elev')LS.set('rst_progres',{test:snapshot(STATE.test),ans:STATE.ans,student:STATE.student,start:STATE.start,attempt:STATE.attempt,mode:'elev'})}
+function startTest(test,mode,student,attempt){STATE={...STATE,test,ans:{},student,start:Date.now(),mode,attempt,iesiri:[],out:null};saveProg();openTest()}
+function saveProg(){if(STATE.mode==='elev')LS.set('rst_progres',{test:snapshot(STATE.test),ans:STATE.ans,student:STATE.student,start:STATE.start,attempt:STATE.attempt,mode:'elev',iesiri:STATE.iesiri,out:STATE.out})}
 function partInput(p){
   const a=STATE.ans[p.id];
   if(p.type==='choice'){return`<div class="opts${p.col?' col':''}${p.fig?' figs':''}">`+p.opts.map((o,i)=>`<div class="opt${a===i?' on':''}" data-pid="${p.id}" data-i="${i}">${o.l}</div>`).join('')+'</div>'}
@@ -806,7 +817,8 @@ function renderTestHTML(test){
     ${it.parts.map(p=>(p.head?`<div class="phead">${p.head}</div>`:'')+`<div class="part" data-part="${p.id}">${p.label?'<span class="plab">'+p.label+'</span>':''}${p.prompt?'<span>'+p.prompt+'</span>':''}${p.label||p.prompt?'<span class="pp">('+p.pts+' p)</span>':'<span class="pp">('+p.pts+' p)</span>'}${partInput(p)}<div class="tm-sol hidden"></div></div>`).join('')}</div>`).join('')}
 function openTest(){
   const t=STATE.test;show('scrTest');
-  const tm=STATE.mode==='testare';
+  const tm=STATE.mode==='testare';$('#btnProf').classList.toggle('hidden',!tm);guardCount();
+  if(!(history.state&&history.state.test))history.pushState({test:1},'');
   $('#testBanner').innerHTML=tm?`<div class="banner"><span>REGIM DE TESTARE — rezultatul nu se salvează · varianta ${t.seed.toString(16)}</span><span><button class="btn sm sec" id="tmNew">Variantă nouă</button> <button class="btn sm sec" id="tmFill">Completează corect</button> <button class="btn sm sec" id="tmSol">Arată soluțiile</button> <button class="btn sm sec" id="tmExit">Ieșire</button></span></div>`:'';
   $('#thWho').textContent=tm?'Profesor (testare)':`${STATE.student.nume} ${STATE.student.prenume}, clasa ${STATE.student.clasa}`;
   $('#thMeta').textContent=`${t.titlu} · ${t.max} p · încercarea ${STATE.attempt}${STATE.attempt>1?' (variantă nouă)':''}`;
@@ -840,11 +852,36 @@ function showKbd(inp){kbdTarget=inp;const ks=KEYS[inp.dataset.type||'dms']||[];c
     t.dispatchEvent(new Event('input'));t.focus()}})}
 document.addEventListener('click',e=>{if(!e.target.closest('#kbd')&&!e.target.closest('input.a'))$('#kbd').classList.add('hidden')});
 
+/* ---------- supravegherea ieșirilor din pagina testului ----------
+   Browserul nu permite blocarea ieșirii; pagina o detectează, avertizează
+   elevul și înregistrează fiecare ieșire: {min: minutul testului, s: secunde lipsă}. */
+const BLUR_MIN=2000;            // pierderea focalizării sub 2 s (ex.: o notificare) nu se numără
+let guardPause=false;
+const guardOn=()=>!$('#scrTest').classList.contains('hidden')&&!guardPause;
+const durTxt=(s)=>s<60?s+' s':Math.floor(s/60)+' min '+(s%60)+' s';
+function guardCount(){const n=(STATE.iesiri||[]).length;$('#thIes').textContent=n?'Ieșiri din test: '+n:''}
+function guardLeave(kind){if(!guardOn())return;if(!STATE.out)STATE.out={t:Date.now(),kind};else if(kind==='ascuns')STATE.out.kind=kind;if(STATE.out.kind==='ascuns')saveProg()}
+function guardBack(){if(!STATE.out||document.hidden)return;if($('#scrTest').classList.contains('hidden')){STATE.out=null;return}
+  const o=STATE.out,ms=Date.now()-o.t;STATE.out=null;
+  if(o.kind==='focus'&&ms<BLUR_MIN)return;
+  guardAdd(o.t,Math.max(1,Math.round(ms/1000)),'Ai ieșit de pe pagina testului timp de <b>'+durTxt(Math.max(1,Math.round(ms/1000)))+'</b>.')}
+function guardAdd(t,s,msg){STATE.iesiri=STATE.iesiri||[];STATE.iesiri.push({min:Math.max(0,Math.floor((t-STATE.start)/60000)),s});saveProg();guardCount();
+  $('#gMsg').innerHTML=msg;$('#gCnt').textContent='Ieșirea nr. '+STATE.iesiri.length+(STATE.mode==='testare'?' (regim de testare — nu se salvează)':'');$('#guard').classList.remove('hidden');$('#gOk').focus()}
+$('#gOk').onclick=()=>$('#guard').classList.add('hidden');
+document.addEventListener('visibilitychange',()=>document.hidden?guardLeave('ascuns'):guardBack());
+window.addEventListener('blur',()=>guardLeave('focus'));
+window.addEventListener('focus',guardBack);
+window.addEventListener('beforeunload',e=>{if(guardOn()&&STATE.mode==='elev'){e.preventDefault();e.returnValue=''}});
+window.addEventListener('popstate',()=>{if(!guardOn())return;history.pushState({test:1},'');guardAdd(Date.now(),0,'Ai încercat să părăsești testul cu butonul <b>Înapoi</b>.')});
+let toastT=null;function toast(m){const e=$('#toast');e.textContent=m;e.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.add('hidden'),2500)}
+['copy','cut','paste','contextmenu','dragstart','drop'].forEach(ev=>document.addEventListener(ev,e=>{if(!guardOn())return;e.preventDefault();if(ev!=='dragstart')toast('Copierea și lipirea nu sunt permise în timpul testului.')}));
+function guardAsk(m){guardPause=true;const r=confirm(m);setTimeout(()=>{guardPause=false;STATE.out=null},400);return r}
+
 /* ---------- trimiterea ---------- */
 $('#btnSubmit').onclick=async()=>{
   const t=STATE.test;const txt=$('#progTxt').textContent;const m=txt.match(/(\d+) din (\d+)/);
-  if(m&&+m[1]<+m[2]&&!confirm(`Ai completat ${m[1]} din ${m[2]} răspunsuri. Trimiți lucrarea?`))return;
-  if(m&&+m[1]===+m[2]&&!confirm('Trimiți lucrarea? După trimitere nu mai poți modifica răspunsurile.'))return;
+  if(m&&+m[1]<+m[2]&&!guardAsk(`Ai completat ${m[1]} din ${m[2]} răspunsuri. Trimiți lucrarea?`))return;
+  if(m&&+m[1]===+m[2]&&!guardAsk('Trimiți lucrarea? După trimitere nu mai poți modifica răspunsurile.'))return;
   clearInterval(STATE.timerId);
   const{tot,sc}=gradeTest(t,STATE.ans);const nota=notaDin(tot,t.max);const passed=nota>=NOTA_PROMOVARE;const dur=Math.round((Date.now()-STATE.start)/60000);
   show('scrResult');
@@ -854,11 +891,11 @@ $('#btnSubmit').onclick=async()=>{
     `<div class="note red"><b>Restanța nu este încă lichidată</b> (este nevoie de cel puțin nota ${NOTA_PROMOVARE}). Repetă materia și încearcă din nou — vei primi o <b>variantă nouă</b>.</div>`;
   $('#rsItems').innerHTML='<table class="tb"><tr><th>Item</th><th class="c">Punctaj</th></tr>'+t.items.map(it=>`<tr><td>Itemul ${it.nr}</td><td class="c">${sc['it'+it.nr]} / ${it.max}</td></tr>`).join('')+`<tr><th>Total</th><th class="c">${tot} / ${t.max}</th></tr></table>`;
   if(STATE.mode==='testare'){$('#rsSend').innerHTML=`<button class="btn sec" onclick="openProf('testare')">Înapoi la regimul de testare</button> <button class="btn" id="tmView">Vezi lucrarea corectată</button>`;
-    $('#tmView').onclick=()=>openView({nume:'Profesor',prenume:'(testare)',clasa:'—',data:new Date().toISOString(),attempt:1,punctaj:tot,maxim:t.max,nota,durata:dur,detalii:{test:snapshot(t),answers:STATE.ans,scores:sc}},'testare');return}
+    $('#tmView').onclick=()=>openView({nume:'Profesor',prenume:'(testare)',clasa:'—',data:new Date().toISOString(),attempt:1,punctaj:tot,maxim:t.max,nota,durata:dur,detalii:{test:snapshot(t),answers:STATE.ans,scores:sc,iesiri:STATE.iesiri}},'testare');return}
   LS.del('rst_progres');
   const s=STATE.student;
-  const rec={action:'submit',nume:s.nume,prenume:s.prenume,clasa:s.clasa,test:t.id,titlu:t.titlu,punctaj:tot,maxim:t.max,procent:Math.round(tot/t.max*100),nota,statut:passed?'Lichidat':'Nelichidat',durata:dur,varianta:t.seed.toString(16),
-    detalii:JSON.stringify({v:VERSIUNE,test:snapshot(t),answers:STATE.ans,scores:sc,start:STATE.start,end:Date.now()})};
+  const rec={action:'submit',nume:s.nume,prenume:s.prenume,clasa:s.clasa,test:t.id,titlu:t.titlu,punctaj:tot,maxim:t.max,procent:Math.round(tot/t.max*100),nota,statut:passed?'Lichidat':'Nelichidat',durata:dur,varianta:t.seed.toString(16)+' · ieșiri: '+STATE.iesiri.length,
+    detalii:JSON.stringify({v:VERSIUNE,test:snapshot(t),answers:STATE.ans,scores:sc,iesiri:STATE.iesiri.slice(0,60),start:STATE.start,end:Date.now()})};
   if(!API_URL){const loc=LS.get('rst_local',[]);loc.push({...rec,id:'L'+Date.now(),data:new Date().toISOString(),attempt:STATE.attempt});LS.set('rst_local',loc);$('#rsSend').innerHTML='<span style="color:var(--muted)">Salvat local (serverul nu este configurat).</span>';return}
   $('#rsSend').innerHTML='<span class="spin"></span> Se trimite rezultatul profesorului…';
   try{await api(rec);$('#rsSend').innerHTML='<b style="color:var(--ok)">Rezultatul a fost trimis profesorului.</b>'}
@@ -892,6 +929,7 @@ function fillFilters(){const tSel=$('#fTest'),cSel=$('#fClasa');const tv=tSel.va
   tSel.innerHTML='<option value="">Toate lucrările</option>'+LUCRARI.map(l=>`<option value="${l.id}">${esc(l.titlu)}</option>`).join('');
   const cls=[...new Set(ROWS.map(r=>String(r.clasa)))].sort();cSel.innerHTML='<option value="">Toate clasele</option>'+cls.map(c=>`<option>${esc(c)}</option>`).join('');tSel.value=tv;cSel.value=cv}
 ['#fTest','#fClasa','#fStatut','#fUlt'].forEach(s=>$(s).onchange=renderRows);$('#fCaut').oninput=renderRows;
+function iesTag(r){const m=String(r.varianta||'').match(/ieșiri: (\d+)/);return!m?'—':+m[1]?`<span class="tag bad">${m[1]}</span>`:'0'}
 function renderRows(){
   const ft=$('#fTest').value,fc=$('#fClasa').value,fs=$('#fStatut').value,fu=$('#fUlt').value==='1',q=normName($('#fCaut').value);
   let rows=ROWS.slice().sort((a,b)=>new Date(b.data)-new Date(a.data));
@@ -901,9 +939,9 @@ function renderRows(){
   $('#stats').innerHTML=LUCRARI.map(L=>{const ls=Object.values(last).filter(r=>r.test===L.id);const ok=ls.filter(r=>r.statut==='Lichidat').length;return`<div class="stat"><b>${esc(L.titlu.replace('Evaluare sumativă','ES'))}</b>${ls.length} elevi · <span style="color:var(--ok)">${ok} lichidat</span> · <span style="color:var(--bad)">${ls.length-ok} nelichidat</span></div>`}).join('');
   rows=rows.filter(r=>(!ft||r.test===ft)&&(!fc||String(r.clasa)===fc)&&(!fs||r.statut===fs)&&(!fu||lastIds.has(r.id))&&(!q||normName(r.nume+' '+r.prenume).includes(q)));
   const fd=(d)=>{const x=new Date(d);return isNaN(x)?esc(d):x.toLocaleDateString('ro-RO')+' '+x.toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'})};
-  $('#tblRez').innerHTML='<tr><th class="c">Nr.</th><th>Numele, prenumele</th><th class="c">Clasa</th><th>Lucrarea</th><th class="c">Încercarea</th><th>Data</th><th class="c">Punctaj</th><th class="c">Nota</th><th class="c">Statut</th><th class="c">Acțiuni</th></tr>'+
-   (rows.length?rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.nume)} ${esc(r.prenume)}</td><td class="c">${esc(r.clasa)}</td><td>${esc(r.test)}</td><td class="c">${esc(r.attempt)}</td><td>${fd(r.data)}</td><td class="c">${esc(r.punctaj)}/${esc(r.maxim)}</td><td class="c"><b>${esc(r.nota)}</b></td><td class="c"><span class="tag ${r.statut==='Lichidat'?'ok':'bad'}">${esc(r.statut)}</span></td>
-     <td class="c" style="white-space:nowrap"><button class="btn sm" data-v="${esc(r.id)}">Vezi</button> <button class="btn sm acc" data-p="${esc(r.id)}">PDF</button> <button class="btn sm sec" data-d="${esc(r.id)}" title="Șterge">✕</button></td></tr>`).join(''):'<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px">Nu sunt rezultate.</td></tr>');
+  $('#tblRez').innerHTML='<tr><th class="c">Nr.</th><th>Numele, prenumele</th><th class="c">Clasa</th><th>Lucrarea</th><th class="c">Încercarea</th><th>Data</th><th class="c">Punctaj</th><th class="c">Nota</th><th class="c">Statut</th><th class="c">Ieșiri</th><th class="c">Acțiuni</th></tr>'+
+   (rows.length?rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.nume)} ${esc(r.prenume)}</td><td class="c">${esc(r.clasa)}</td><td>${esc(r.test)}</td><td class="c">${esc(r.attempt)}</td><td>${fd(r.data)}</td><td class="c">${esc(r.punctaj)}/${esc(r.maxim)}</td><td class="c"><b>${esc(r.nota)}</b></td><td class="c"><span class="tag ${r.statut==='Lichidat'?'ok':'bad'}">${esc(r.statut)}</span></td><td class="c">${iesTag(r)}</td>
+     <td class="c" style="white-space:nowrap"><button class="btn sm" data-v="${esc(r.id)}">Vezi</button> <button class="btn sm acc" data-p="${esc(r.id)}">PDF</button> <button class="btn sm sec" data-d="${esc(r.id)}" title="Șterge">✕</button></td></tr>`).join(''):'<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:20px">Nu sunt rezultate.</td></tr>');
   $$('#tblRez [data-v]').forEach(b=>b.onclick=()=>viewRow(b.dataset.v,false));
   $$('#tblRez [data-p]').forEach(b=>b.onclick=()=>viewRow(b.dataset.p,true));
   $$('#tblRez [data-d]').forEach(b=>b.onclick=()=>delRow(b.dataset.d));
@@ -931,6 +969,7 @@ function renderPaper(){
    <div class="hdr"><div>Numele, prenumele: <span class="hand">${esc(rec.nume)} ${esc(rec.prenume)}</span></div><div>Clasa: <span class="hand">${esc(rec.clasa)}</span></div>
    <div>Data: <span class="hand">${ds}</span></div><div>Timp de lucru: <span class="hand">${esc(rec.durata)} min</span></div>
    <div>Punctaj acumulat: <span class="redh">${esc(rec.punctaj)}</span> din ${esc(rec.maxim)} p.</div><div>Nota: <span class="redh notabox">${esc(rec.nota)}</span></div></div>
+   ${Array.isArray(d.iesiri)?`<div style="margin:-4px 0 12px;font-size:14px">Ieșiri din pagina testului: <b>${d.iesiri.length}</b>${d.iesiri.length?' ('+d.iesiri.slice(0,12).map(x=>'min. '+x.min+' — '+(x.s?durTxt(x.s):'butonul Înapoi')).join('; ')+(d.iesiri.length>12?'; …':'')+')':''}</div>`:''}
    <table class="it"><tr><th style="width:38px">Nr.</th><th>Item</th><th class="sc">Scor</th></tr>`;
   t.items.forEach(it=>{
     h+=`<tr class="avoid"><td style="text-align:center"><b>${it.nr}.</b></td><td>${it.text}${it.fig?'<div class="fig">'+it.fig+'</div>':''}`;

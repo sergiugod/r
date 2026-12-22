@@ -170,6 +170,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
     </div>
     <label class="f">Alege lucrarea</label>
     <div class="tests" id="testList"></div>
+    <div id="accBox" class="note" style="margin-top:14px"><span class="spin"></span> se verifică dacă testarea este deschisă…</div>
+    <div id="codBox" class="hidden"><label class="f" for="inCod">Codul spus de profesor în clasă</label><input class="t" id="inCod" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 cifre" style="max-width:160px"></div>
     <div id="startErr" class="err"></div>
     <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
       <button class="btn" id="btnStart">Începe lucrarea</button>
@@ -228,6 +230,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
       <div class="tabs"><button class="btn on" data-tab="rez">Rezultate</button><button class="btn" data-tab="testare">Regim de testare</button></div>
       <div><button class="btn sec sm" id="btnReload">Actualizează</button> <button class="btn sec sm" id="btnLogout">Ieșire</button></div>
     </div>
+    <div class="card" id="accProf"></div>
     <div id="tabRez">
       <div class="stats" id="stats"></div>
       <div class="filters">
@@ -274,7 +277,6 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
    ===================================================================== */
 const API_URL = 'https://script.google.com/macros/s/AKfycby8qd4JCAmPPq1NDJJus-RP0lPCAjfgy0qckGJJSBJMHzbd22uF7e9PIw22p6rbvJa_/exec';            // adresa aplicației web Google Apps Script (…/exec)
 const SCOALA  = 'Liceul Teoretic „Dante Alighieri”';
-const PIN_LOCAL = '2026';      // folosit DOAR dacă API_URL este gol (probă pe calculator)
 const NOTA_PROMOVARE = 5;      // sub această notă elevul primește altă variantă
 const VERSIUNE = 1;
 
@@ -766,6 +768,24 @@ async function api(body){
   const res=await fetch(API_URL,{method:'POST',body:JSON.stringify(body)});
   const j=await res.json();if(!j.ok)throw new Error(j.error||'Eroare server');return j}
 
+/* ---------- accesul la test: îl deschide profesorul, îl verifică serverul ---------- */
+let ACC={deschis:!API_URL,pana:0,cereCod:false},accT=null;
+const oraTxt=(ms)=>new Date(ms).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'});
+async function checkAcc(){
+  clearTimeout(accT);if(!API_URL){renderAcc();return}
+  try{ACC=await api({action:'stare'});renderAcc()}
+  catch(e){ACC={deschis:false};renderAcc(/necunoscut/i.test(e.message)?'Pagina se actualizează. Anunță profesorul.':'Serverul nu răspunde. Verifică internetul.')}
+  // cât timp e închisă, elevul care așteaptă pe pagină vede singur deschiderea
+  if(!ACC.deschis&&!$('#scrStart').classList.contains('hidden'))accT=setTimeout(()=>{if(!document.hidden&&!$('#scrStart').classList.contains('hidden'))checkAcc();else accT=null},20000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#scrStart').classList.contains('hidden'))checkAcc()});
+function renderAcc(err){const b=$('#accBox'),o=ACC.deschis;
+  b.className='note'+(o?'':' red');b.style.cssText='margin-top:14px'+(o?';background:#e8f6ee;border-color:#b5e0c6':'');
+  b.innerHTML=o?'<b>Testarea este deschisă'+(ACC.pana?' până la ora '+oraTxt(ACC.pana):'')+'.</b> Poți începe lucrarea.':'<b>Testarea este închisă.</b> '+esc(err||'Lucrarea se poate începe doar în prezența profesorului, după ce el deschide testarea. Așteaptă pe această pagină.');
+  $('#btnStart').disabled=!o;$('#btnResume').disabled=!o;$('#codBox').classList.toggle('hidden',!(o&&ACC.cereCod))}
+function accErr(e){if(e.message==='INCHIS'){ACC={deschis:false};renderAcc();checkAcc();return'Testarea este închisă. Așteaptă ca profesorul să o deschidă.'}
+  if(e.message==='COD'){ACC.cereCod=true;renderAcc();return'Codul nu este corect. Întreabă profesorul.'}
+  return'Nu s-a putut verifica serverul. Verifică internetul și încearcă din nou.'}
+
 let STATE={test:null,ans:{},student:null,start:0,mode:'elev',attempt:1,timerId:null};
 let selTest=null,selTestProf=null;
 
@@ -774,6 +794,7 @@ function renderTestCards(el,onSel,cur){el.innerHTML=LUCRARI.map(L=>`<div class="
 
 /* ---------- start ---------- */
 function initStart(){
+  checkAcc();
   renderTestCards($('#testList'),id=>selTest=id,selTest);
   const st=LS.get('rst_student');if(st){$('#inNume').value=st.nume||'';$('#inPrenume').value=st.prenume||'';$('#inClasa').value=st.clasa||''}
   const pr=LS.get('rst_progres');
@@ -788,22 +809,27 @@ $('#btnStart').onclick=async()=>{
   if(!selTest){err.textContent='Alege lucrarea.';return}
   const pr=LS.get('rst_progres');if(pr&&pr.mode==='elev'&&!confirm('Ai o lucrare începută. Dacă începi alta, cea veche se pierde. Continui?'))return;
   const student={nume,prenume,clasa};LS.set('rst_student',student);
-  let attempt=1;$('#startBusy').classList.remove('hidden');$('#btnStart').disabled=true;
+  let attempt=1,permis='';$('#startBusy').classList.remove('hidden');$('#btnStart').disabled=true;
   try{
-    if(API_URL){const j=await api({action:'status',nume,prenume,test:selTest});if(j.passed){err.textContent='Această restanță este deja lichidată. Dacă crezi că e o greșeală, anunță profesorul.';return}attempt=j.attempts+1}
+    if(API_URL){const j=await api({action:'start',nume,prenume,test:selTest,cod:$('#inCod').value});permis=j.permis;if(j.passed){err.textContent='Această restanță este deja lichidată. Dacă crezi că e o greșeală, anunță profesorul.';return}attempt=j.attempts+1}
     else{const loc=LS.get('rst_local',[]).filter(x=>normName(x.nume+' '+x.prenume)===normName(nume+' '+prenume)&&x.test===selTest);if(loc.some(x=>x.nota>=NOTA_PROMOVARE)){err.textContent='Această restanță este deja lichidată.';return}attempt=loc.length+1}
-  }catch(e){err.textContent='Nu s-a putut verifica serverul. Verifică internetul și încearcă din nou.';return}
-  finally{$('#startBusy').classList.add('hidden');$('#btnStart').disabled=false}
-  startTest(buildTest(selTest,newSeed()),'elev',student,attempt);
+  }catch(e){err.textContent=accErr(e);return}
+  finally{$('#startBusy').classList.add('hidden');$('#btnStart').disabled=!ACC.deschis}
+  startTest(buildTest(selTest,newSeed()),'elev',student,attempt);STATE.permis=permis;saveProg();
   // aceeași lucrare abandonată și reluată: ieșirile de până acum se păstrează
   if(pr&&pr.mode==='elev'&&pr.test.id===selTest&&normName(pr.student.nume+' '+pr.student.prenume)===normName(nume+' '+prenume)){STATE.iesiri=pr.iesiri||[];if(pr.out)STATE.iesiri.push({min:0,s:Math.max(1,Math.round((Date.now()-pr.out.t)/1000))});saveProg();guardCount()}
 };
-$('#btnResume').onclick=()=>{const pr=LS.get('rst_progres');if(!pr)return;STATE={...STATE,test:revive(pr.test),ans:pr.ans||{},student:pr.student,start:pr.start,mode:'elev',attempt:pr.attempt,iesiri:pr.iesiri||[],out:pr.out||null};openTest();guardBack()};
+$('#btnResume').onclick=async()=>{const pr=LS.get('rst_progres');if(!pr)return;
+  if(API_URL){$('#startErr').textContent='';$('#btnResume').disabled=true;
+    try{pr.permis=(await api({action:'start',nume:pr.student.nume,prenume:pr.student.prenume,test:pr.test.id,permis:pr.permis,cod:$('#inCod').value})).permis}
+    catch(e){$('#startErr').textContent=accErr(e);$('#startErr').scrollIntoView({block:'center'});return}
+    finally{$('#btnResume').disabled=!ACC.deschis}}
+  STATE={...STATE,test:revive(pr.test),ans:pr.ans||{},student:pr.student,start:pr.start,mode:'elev',attempt:pr.attempt,iesiri:pr.iesiri||[],out:pr.out||null,permis:pr.permis||''};openTest();guardBack()};
 $('#btnRetryPending').onclick=async()=>{const p=LS.get('rst_pending');if(!p)return;$('#pendingMsg').textContent='se trimite…';try{await api(p);LS.del('rst_pending');$('#pendingMsg').textContent='Trimis!';$('#pendingCard').classList.add('hidden')}catch(e){$('#pendingMsg').textContent='Tot nu merge. Încearcă mai târziu.'}};
 
 /* ---------- testul ---------- */
 function startTest(test,mode,student,attempt){STATE={...STATE,test,ans:{},student,start:Date.now(),mode,attempt,iesiri:[],out:null};saveProg();openTest()}
-function saveProg(){if(STATE.mode==='elev')LS.set('rst_progres',{test:snapshot(STATE.test),ans:STATE.ans,student:STATE.student,start:STATE.start,attempt:STATE.attempt,mode:'elev',iesiri:STATE.iesiri,out:STATE.out})}
+function saveProg(){if(STATE.mode==='elev')LS.set('rst_progres',{test:snapshot(STATE.test),ans:STATE.ans,student:STATE.student,start:STATE.start,attempt:STATE.attempt,mode:'elev',iesiri:STATE.iesiri,out:STATE.out,permis:STATE.permis})}
 function partInput(p){
   const a=STATE.ans[p.id];
   if(p.type==='choice'){return`<div class="opts${p.col?' col':''}${p.fig?' figs':''}">`+p.opts.map((o,i)=>`<div class="opt${a===i?' on':''}" data-pid="${p.id}" data-i="${i}">${o.l}</div>`).join('')+'</div>'}
@@ -894,7 +920,7 @@ $('#btnSubmit').onclick=async()=>{
     $('#tmView').onclick=()=>openView({nume:'Profesor',prenume:'(testare)',clasa:'—',data:new Date().toISOString(),attempt:1,punctaj:tot,maxim:t.max,nota,durata:dur,detalii:{test:snapshot(t),answers:STATE.ans,scores:sc,iesiri:STATE.iesiri}},'testare');return}
   LS.del('rst_progres');
   const s=STATE.student;
-  const rec={action:'submit',nume:s.nume,prenume:s.prenume,clasa:s.clasa,test:t.id,titlu:t.titlu,punctaj:tot,maxim:t.max,procent:Math.round(tot/t.max*100),nota,statut:passed?'Lichidat':'Nelichidat',durata:dur,varianta:t.seed.toString(16)+' · ieșiri: '+STATE.iesiri.length,
+  const rec={action:'submit',permis:STATE.permis,nume:s.nume,prenume:s.prenume,clasa:s.clasa,test:t.id,titlu:t.titlu,punctaj:tot,maxim:t.max,procent:Math.round(tot/t.max*100),nota,statut:passed?'Lichidat':'Nelichidat',durata:dur,varianta:t.seed.toString(16)+' · ieșiri: '+STATE.iesiri.length,
     detalii:JSON.stringify({v:VERSIUNE,test:snapshot(t),answers:STATE.ans,scores:sc,iesiri:STATE.iesiri.slice(0,60),start:STATE.start,end:Date.now()})};
   if(!API_URL){const loc=LS.get('rst_local',[]);loc.push({...rec,id:'L'+Date.now(),data:new Date().toISOString(),attempt:STATE.attempt});LS.set('rst_local',loc);$('#rsSend').innerHTML='<span style="color:var(--muted)">Salvat local (serverul nu este configurat).</span>';return}
   $('#rsSend').innerHTML='<span class="spin"></span> Se trimite rezultatul profesorului…';
@@ -910,16 +936,33 @@ let PW=sessionStorage.getItem('rst_pw')||'';let ROWS=[];let CUR_TAB='rez';
 $('#btnProf').onclick=()=>openProf();
 $('#btnProfBack').onclick=()=>{initStart();show('scrStart')};
 function openProf(tab){show('scrProf');if(tab)CUR_TAB=tab;
-  $('#profLoginInfo').textContent=API_URL?'Introdu parola pentru a vedea rezultatele.':'Serverul nu este configurat încă (mod local). Introdu PIN-ul local.';
-  if(PW){$('#profLogin').classList.add('hidden');$('#profPanel').classList.remove('hidden');setTab(CUR_TAB);if(!ROWS.length||tab!=='testare')loadRows()}else{$('#profLogin').classList.remove('hidden');$('#profPanel').classList.add('hidden')}}
+  $('#profLoginInfo').textContent=API_URL?'Introdu parola pentru a vedea rezultatele.':'Serverul nu este configurat încă (mod local). Scrie orice parolă.';
+  if(PW){$('#profLogin').classList.add('hidden');$('#profPanel').classList.remove('hidden');loadSes();setTab(CUR_TAB);if(!ROWS.length||tab!=='testare')loadRows()}else{$('#profLogin').classList.remove('hidden');$('#profPanel').classList.add('hidden')}}
 $('#btnLogin').onclick=async()=>{const pw=$('#inPw').value;$('#loginErr').textContent='';
-  if(!API_URL){if(pw===PIN_LOCAL){PW=pw;sessionStorage.setItem('rst_pw',pw);openProf()}else $('#loginErr').textContent='PIN greșit.';return}
+  if(!API_URL){if(pw){PW=pw;sessionStorage.setItem('rst_pw',pw);openProf()}else $('#loginErr').textContent='Scrie o parolă.';return}
   $('#loginErr').innerHTML='<span class="spin"></span> se verifică…';
   try{await api({action:'login',pw});PW=pw;sessionStorage.setItem('rst_pw',pw);$('#loginErr').textContent='';openProf()}catch(e){$('#loginErr').textContent=explainErr(e)}};
 $('#inPw').onkeydown=e=>{if(e.key==='Enter')$('#btnLogin').click()};
 $('#btnLogout').onclick=()=>{PW='';sessionStorage.removeItem('rst_pw');ROWS=[];$('#inPw').value='';openProf()};
-$('#btnReload').onclick=()=>loadRows();
+$('#btnReload').onclick=()=>{loadSes();loadRows()};
 $$('.tabs .btn').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+/* deschiderea și închiderea testării */
+let SES=null;
+async function loadSes(){const c=$('#accProf');if(!API_URL){c.innerHTML='<b>Accesul elevilor</b><br>Mod local: testarea este mereu deschisă.';return}
+  try{const j=await api({action:'stare'});SES={...j,cod:j.deschis&&SES&&SES.pana===j.pana?SES.cod:(j.deschis?LS.get('rst_cod_'+j.pana,''):'')};renderSes()}
+  catch(e){c.innerHTML='<b>Accesul elevilor</b><div class="err">'+(/necunoscut/i.test(e.message)?'Scriptul Google este cel vechi. Lipește noul Code.gs și fă „Versiune nouă” la implementarea Aplicație web.':esc(explainErr(e)))+'</div>'}}
+function renderSes(){const c=$('#accProf');
+  if(SES.deschis){c.style.borderColor='#16794a';
+    c.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center"><div><b style="color:var(--ok);font-size:18px">Testarea este DESCHISĂ</b> până la ora ${oraTxt(SES.pana)}${SES.cereCod?`<div>Codul pentru elevi: <b style="font-size:34px;letter-spacing:6px;color:var(--blue)">${esc(SES.cod||'')}</b>${SES.cod?'':'afișat pe dispozitivul de pe care ai deschis testarea'}</div>`:''}</div><button class="btn red" id="sClose">Închide testarea</button></div><div style="font-size:14px;color:var(--muted);margin-top:6px">După închidere nu mai poate începe nimeni. Cine a început deja își poate trimite lucrarea, dar ea apare cu mențiunea „după închidere”.</div>`;
+    $('#sClose').onclick=()=>ses({action:'inchide'})}
+  else{c.style.borderColor='';
+    c.innerHTML=`<b style="color:var(--bad);font-size:18px">Testarea este ÎNCHISĂ</b><div style="font-size:14px;color:var(--muted)">Elevii nu pot începe nicio lucrare.</div>
+     <div style="display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:10px"><label>Durata: <select class="t" id="sMin" style="width:auto"><option value="45">45 min</option><option value="60" selected>60 min</option><option value="90">90 min</option><option value="120">120 min</option></select></label>
+     <label><input type="checkbox" id="sCod"> cere elevilor un cod spus în clasă</label><button class="btn" id="sOpen" style="background:var(--ok)">Deschide testarea</button></div>`;
+    $('#sOpen').onclick=()=>ses({action:'deschide',minute:+$('#sMin').value,cuCod:$('#sCod').checked})}}
+async function ses(b){$$('#accProf button').forEach(x=>x.disabled=true);
+  try{const j=await api({...b,pw:PW});SES={...j,cereCod:!!j.cod};if(j.cod)LS.set('rst_cod_'+j.pana,j.cod);renderSes()}
+  catch(e){alert(explainErr(e));loadSes()}}
 function setTab(t){CUR_TAB=t;$$('.tabs .btn').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#tabRez').classList.toggle('hidden',t!=='rez');$('#tabTestare').classList.toggle('hidden',t!=='testare');
   if(t==='testare')renderTestCards($('#testListProf'),id=>startTest(buildTest(id,newSeed()),'testare',null,1),null)}
 async function loadRows(){$('#rezMsg').innerHTML='<span class="spin"></span> se încarcă…';
@@ -940,7 +983,7 @@ function renderRows(){
   rows=rows.filter(r=>(!ft||r.test===ft)&&(!fc||String(r.clasa)===fc)&&(!fs||r.statut===fs)&&(!fu||lastIds.has(r.id))&&(!q||normName(r.nume+' '+r.prenume).includes(q)));
   const fd=(d)=>{const x=new Date(d);return isNaN(x)?esc(d):x.toLocaleDateString('ro-RO')+' '+x.toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'})};
   $('#tblRez').innerHTML='<tr><th class="c">Nr.</th><th>Numele, prenumele</th><th class="c">Clasa</th><th>Lucrarea</th><th class="c">Încercarea</th><th>Data</th><th class="c">Punctaj</th><th class="c">Nota</th><th class="c">Statut</th><th class="c">Ieșiri</th><th class="c">Acțiuni</th></tr>'+
-   (rows.length?rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.nume)} ${esc(r.prenume)}</td><td class="c">${esc(r.clasa)}</td><td>${esc(r.test)}</td><td class="c">${esc(r.attempt)}</td><td>${fd(r.data)}</td><td class="c">${esc(r.punctaj)}/${esc(r.maxim)}</td><td class="c"><b>${esc(r.nota)}</b></td><td class="c"><span class="tag ${r.statut==='Lichidat'?'ok':'bad'}">${esc(r.statut)}</span></td><td class="c">${iesTag(r)}</td>
+   (rows.length?rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.nume)} ${esc(r.prenume)}</td><td class="c">${esc(r.clasa)}</td><td>${esc(r.test)}</td><td class="c">${esc(r.attempt)}</td><td>${fd(r.data)}</td><td class="c">${esc(r.punctaj)}/${esc(r.maxim)}</td><td class="c"><b>${esc(r.nota)}</b></td><td class="c"><span class="tag ${r.statut==='Lichidat'?'ok':'bad'}">${esc(r.statut)}</span>${/după închidere/.test(r.varianta||'')?'<div style="font-size:12px;color:var(--bad)">după închidere</div>':''}</td><td class="c">${iesTag(r)}</td>
      <td class="c" style="white-space:nowrap"><button class="btn sm" data-v="${esc(r.id)}">Vezi</button> <button class="btn sm acc" data-p="${esc(r.id)}">PDF</button> <button class="btn sm sec" data-d="${esc(r.id)}" title="Șterge">✕</button></td></tr>`).join(''):'<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:20px">Nu sunt rezultate.</td></tr>');
   $$('#tblRez [data-v]').forEach(b=>b.onclick=()=>viewRow(b.dataset.v,false));
   $$('#tblRez [data-p]').forEach(b=>b.onclick=()=>viewRow(b.dataset.p,true));
